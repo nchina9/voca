@@ -32,6 +32,8 @@ button{font:inherit;cursor:pointer}
 .local-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .local-row input{min-width:0;width:100%}
 .local-row #localBtn{grid-column:1/-1}
+.practice-btn{width:100%;padding:13px;font-size:16px;font-weight:700;border-color:#c9a227;color:#f3d36b}
+.practice-note{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid #c9a227;background:rgba(201,162,39,.1);color:#f3d36b;font-size:14px}
 .local-row input{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0e131b;color:var(--ink);font-size:15px}
 .btn{padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600}
 .btn.primary{background:var(--accent);color:#1a1200;border-color:var(--accent)}
@@ -198,6 +200,14 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
   main{padding:12px}
   .qbox{top:62px;padding:10px 16px}
   .hud .stat{padding:6px 10px;font-size:13px}
+}
+@media (max-width:480px){
+  .hud{padding:8px 6px}
+  .hud .left,.hud .right{gap:4px}
+  .hud .stat{padding:4px 6px;font-size:12px;border-radius:9px;white-space:nowrap}
+  .hud .stat small{font-size:10px}
+  #quitBtn{padding:6px 9px;font-size:12px;white-space:nowrap}
+  .qbox{top:58px}
   .opt-row label.l{width:100%}
   .tlabel{font-size:13px;padding:5px 9px 6px}
   .tlabel .num{margin-right:4px}
@@ -247,6 +257,9 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
         <button class="btn" id="localBtn">시작</button>
       </div>
     </div>
+    <div class="or">로그인 없이</div>
+    <button class="btn practice-btn" id="practiceBtn">🎮 기록 없이 연습하기</button>
+    <div class="note">연습 모드는 로그인하지 않고 바로 게임을 합니다. 기록은 저장되지 않고, 나가면 사라집니다.</div>
     <div class="note">🔒 학생 기록은 본인과 그 반 담당 선생님만 볼 수 있습니다.</div>
     <div class="credit">개발자 · 신윤기 수석</div>
   </div>
@@ -293,6 +306,7 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
         </div>
       </div>
       <div class="card">
+        <div id="practiceNote" class="practice-note hidden">🎮 <b>연습 모드</b> · 기록이 저장되지 않습니다. 기록을 남기려면 <b>나가기</b> 후 학번·비밀번호로 입장하세요.</div>
         <h2>게임 설정</h2>
         <div class="opt-row"><label class="l">문제 유형</label>
           <div class="seg" data-opt="mode"><button data-v="ko" class="on">한글 뜻 맞추기</button><button data-v="en">영단어 맞추기</button><button data-v="mix">섞어서</button></div></div>
@@ -301,7 +315,7 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
         <div class="opt-row"><label class="l">문제 수</label>
           <div class="seg" data-opt="count"><button data-v="10">10</button><button data-v="20" class="on">20</button><button data-v="30">30</button><button data-v="50">50</button></div></div>
         <div class="opt-row"><label class="l">제한 시간</label>
-          <div class="seg" data-opt="time"><button data-v="0">없음</button><button data-v="15" class="on">15초</button><button data-v="10">10초</button><button data-v="6">6초</button></div></div>
+          <div class="seg" data-opt="time"><button data-v="0" class="on">무제한</button><button data-v="300">5분</button><button data-v="180">3분</button><button data-v="60">1분</button></div></div>
         <div class="opt-row"><label class="l">소리 / 발음</label>
           <div class="seg" data-opt="sound"><button data-v="1" class="on">효과음 켬</button><button data-v="0">끔</button></div>
           <div class="seg" data-opt="tts"><button data-v="1" class="on">발음 듣기 켬</button><button data-v="0">끔</button></div></div>
@@ -398,6 +412,7 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
       <div class="stat"><small>문제</small><span id="hQ">1/20</span></div>
       <div class="stat"><small>점수</small><span id="hScore">0</span></div>
       <div class="stat"><small>콤보</small><span id="hCombo">0</span></div>
+      <div class="stat" id="hTimeBox"><small>남은 시간</small><span id="hTime">-</span></div>
     </div>
     <div class="right">
       <div class="stat"><small>정답</small><span id="hRight" style="color:var(--good)">0</span> / <span id="hWrong" style="color:var(--bad)">0</span></div>
@@ -495,6 +510,7 @@ function mergeData(a, b){ // 두 기록 중 더 많이 진행된 쪽을 단어�
 }
 async function loadUserData(){
   const local = loadLocal(user.uid);
+  if(user.role==='practice'){ data = normalize(null); setSync('🎮 기록 저장 안 함'); return; }
   if(user.cloud){
     try{
       const snap = await fb.F.getDoc(fb.F.doc(fb.db,'users',user.uid));
@@ -516,6 +532,7 @@ function snapshotDaily(){
   d.s1=s.s1; d.s2=s.s2; d.s3=s.s3; data.daily[today()] = d;
 }
 function save(immediate=false){
+  if(!user || user.role==='practice') return Promise.resolve();   // 연습 모드: 저장하지 않음
   snapshotDaily();
   try{ localStorage.setItem(localKey(user.uid), JSON.stringify(data)); }catch(e){}
   if(!user.cloud) return Promise.resolve();
@@ -644,6 +661,9 @@ $('#localBtn').onclick = async ()=>{
 };
 $('#localPin').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#localBtn').click(); });
 $('#localName').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#localBtn').click(); });
+$('#practiceBtn').onclick = async ()=>{
+  user = {uid:'practice', name:'연습', photo:null, cloud:false, role:'practice'}; await enterApp();
+};
 $('#logoutBtn').onclick = async ()=>{
   if(user?.cloud){ await save(true); await fb.A.signOut(fb.auth); }
   user = null; data = {prog:{},daily:{},best:0,games:0}; G = null; T = {classes:[], students:[], cur:null, loaded:false};
@@ -653,10 +673,13 @@ async function enterApp(){
   await loadUserData();
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   const label = user.role==='student' ? `${user.sid} ${user.name}${user.className?' · '+user.className:''}`
-              : user.role==='teacher' ? `${user.name} 선생님` : `${user.name} (로컬)`;
+              : user.role==='teacher' ? `${user.name} 선생님` : user.role==='practice' ? '연습 모드' : `${user.name} (로컬)`;
   $('#uName').textContent = label;
   if(user.photo){ $('#uPhoto').src = user.photo; $('#uPhoto').classList.remove('hidden'); } else $('#uPhoto').classList.add('hidden');
   $('#teacherTabBtn').classList.toggle('hidden', user.role!=='teacher');
+  $('#practiceNote').classList.toggle('hidden', user.role!=='practice');
+  $('[data-tab=settings]').classList.toggle('hidden', user.role==='practice');
+  $('#logoutBtn').textContent = user.role==='practice' ? '나가기' : '로그아웃';
   if(user.role==='student') save(true);   // 이름·반 정보 갱신
   showTab(user.role==='teacher' ? 'teacher' : 'home');
 }
@@ -664,7 +687,8 @@ async function enterApp(){
 /* =====================================================================
    탭 / 설정
    ===================================================================== */
-const opts = JSON.parse(localStorage.getItem('vocab3d_opts')||'null') || {mode:'ko', level:'0', count:'20', time:'15', sound:'1', tts:'1'};
+const opts = JSON.parse(localStorage.getItem('vocab3d_opts')||'null') || {mode:'ko', level:'0', count:'20', time:'0', sound:'1', tts:'1'};
+if(!['0','300','180','60'].includes(opts.time)) opts.time = '0';   // 예전 문제당 제한 시간 설정은 무제한으로
 $$('.seg[data-opt]').forEach(seg=>{
   const k = seg.dataset.opt;
   seg.querySelectorAll('button').forEach(b=>{
@@ -1083,9 +1107,11 @@ function loop(){
   for(let i=fx.length-1;i>=0;i--){ if(fx[i](dt,t)===false) fx.splice(i,1); }
   // 카메라 흔들림
   camera.position.set(0 + (Math.random()-.5)*shake, 7 + (Math.random()-.5)*shake, 24); camera.lookAt(0,4.5,-10); shake = Math.max(0, shake - dt*3);
-  if(G && G.timeLimit && G.state==='ask'){ const left = G.deadline - performance.now(); $('#qTimer').style.width = Math.max(0,left/(G.timeLimit*1000)*100)+'%';
-    if(left<=3000 && Math.ceil(left/1000)!==G.lastTick){ G.lastTick=Math.ceil(left/1000); SFX.tick(); }
-    if(left<=0) timeout(); }
+  if(G && G.timeLimit && G.deadline && G.state!=='end'){ const left = G.deadline - performance.now(), sec = Math.max(0, Math.ceil(left/1000));
+    $('#qTimer').style.width = Math.max(0,left/(G.timeLimit*1000)*100)+'%';
+    if(sec!==G.lastSec){ G.lastSec = sec; const el=$('#hTime'); el.textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; el.style.color = sec<=10 ? 'var(--bad)' : '';
+      if(sec<=5 && sec>0) SFX.tick(); }
+    if(left<=0) timeUp(); }
   R.render(scene, camera);
 }
 
@@ -1208,10 +1234,13 @@ $('#startBtn').onclick = ()=>{
 };
 function startGame(list){
   ac();
-  G = { qs: buildQuestions(list), i:-1, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongs:[], mastered:[], state:'idle', timeLimit:+opts.time };
+  G = { qs: buildQuestions(list), i:-1, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongs:[], mastered:[], state:'idle', timeLimit:+opts.time, deadline:0, lastSec:null };
   $('#app').classList.add('hidden'); $('#game').classList.remove('hidden');
   initThree(); resize();
   $('#hScore').textContent='0'; $('#hCombo').textContent='0'; $('#hRight').textContent='0'; $('#hWrong').textContent='0';
+  $('#hTimeBox').classList.toggle('hidden', !G.timeLimit); $('#hTime').textContent = G.timeLimit? `${G.timeLimit/60}:00` : '-'; $('#hTime').style.color='';
+  $('#qTimer').parentElement.style.visibility = G.timeLimit ? 'visible' : 'hidden'; $('#qTimer').style.width='100%';
+  if(G.timeLimit) G.deadline = performance.now() + G.timeLimit*1000 + 1500;   // 게임 전체 제한 시간
   nextQ();
 }
 function nextQ(){
@@ -1228,43 +1257,46 @@ function nextQ(){
   $('#speakBtn').style.visibility = q.mode==='ko' ? 'visible' : 'hidden';
   spawnEnemies(q.options);
   if(q.mode==='ko') setTimeout(()=>speak(q.w[0]), 300);
-  G.state='ask'; G.lastTick=null; if(G.timeLimit){ G.deadline = performance.now() + G.timeLimit*1000 + 1200; $('#qTimer').parentElement.style.visibility='visible'; } else $('#qTimer').parentElement.style.visibility='hidden';
+  G.state='ask'; G.askedAt = performance.now();
 }
 $('#speakBtn').onclick = ()=>{ const q=G?.qs[G.i]; if(q) speak(q.w[0], true); };
-function timeout(){
-  if(G.state!=='ask') return; G.state='fly'; SFX.miss();
-  const ci = enemies.findIndex(x=>x.opt.correct); if(ci>=0) enemies[ci].el.classList.add('correct');
-  answer(false, true);
+function timeUp(){   // 게임 전체 제한 시간 종료
+  if(!G || G.state==='end') return;
+  const fl=$('#flash'); fl.textContent='⏰ 시간 종료!'; fl.style.color='#ffd76b'; fl.classList.remove('show'); void fl.offsetWidth; fl.classList.add('show');
+  G.state='end'; setTimeout(()=>{ if(G) endGame(false, true); }, 900);
 }
 function answer(correct, timedOut=false){
+  if(!G || G.state==='end') return;
   const q = G.qs[G.i]; const p = P(K(q.w)); const d = data.daily[today()] || (data.daily[today()]={q:0,c:0});
   p[0]++; p[6]=Date.now(); d.q++;
   const flash = $('#flash');
   if(correct){
     p[1]++; p[3]++; p[4]=Math.max(p[4],p[3]); d.c++;
     G.right++; G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
-    const gain = 100 + Math.min(G.combo-1,10)*20 + (G.timeLimit? Math.max(0,Math.round((G.deadline-performance.now())/100)) : 0);
+    const gain = 100 + Math.min(G.combo-1,10)*20 + Math.max(0, Math.round(50 - (performance.now()-G.askedAt)/200));
     G.score += gain;
     let msg = `격추! +${gain}`;
     if(p[3]>=3 && !p[5]){ p[5]=1; G.mastered.push(q.w); msg = `🏆 완전 학습! +${gain}`; }
     flash.textContent = msg; flash.style.color = '#7dffb0'; setSign(null, 'ok');
   } else {
     p[2]++; p[3]=0; G.wrong++; G.combo=0; G.wrongs.push(q.w);
-    flash.textContent = timedOut? '⏰ 시간 초과' : '💥 빗나감!'; flash.style.color = '#ff7b7b'; setSign(null, 'bad');
+    flash.textContent = '💥 빗나감!'; flash.style.color = '#ff7b7b'; setSign(null, 'bad');
     const r=$('#reveal'); r.innerHTML = `정답: <b>${esc(q.w[0])}</b> = ${esc(q.w[1])}`; r.classList.remove('hidden');
     if(q.mode==='en') setTimeout(()=>speak(q.w[0], true), 900);
   }
   flash.classList.remove('show'); void flash.offsetWidth; flash.classList.add('show');
   $('#hScore').textContent = G.score.toLocaleString(); $('#hCombo').textContent = G.combo; $('#hRight').textContent=G.right; $('#hWrong').textContent=G.wrong;
   save();
-  setTimeout(()=>{ if(G) nextQ(); }, correct? 1500 : 2300);
+  setTimeout(()=>{ if(G && G.state!=='end') nextQ(); }, correct? 1500 : 2300);
 }
-function endGame(aborted=false){
+function endGame(aborted=false, timeOver=false){
+  if(G.ended) return; G.ended = true;
   G.state='end'; clearEnemies(); data.games++; if(G.score>data.best) data.best=G.score; save(true);
   const total = G.right+G.wrong; const acc = total? Math.round(G.right/total*100):0;
   const wl = [...new Map(G.wrongs.map(w=>[K(w),w])).values()];
   $('#modalRoot').innerHTML = `<div class="modal"><div class="box">
-    <h2>${aborted?'작전 중단':'🎖️ 작전 종료'}</h2>
+    <h2>${aborted?'작전 중단': timeOver?'⏰ 시간 종료':'🎖️ 작전 종료'}</h2>
+    ${user.role==='practice'?'<div class="practice-note">🎮 연습 모드라서 이 기록은 저장되지 않습니다.</div>':''}
     <div class="grid g4">
       <div class="tile"><div class="k">점수</div><div class="v">${G.score.toLocaleString()}</div></div>
       <div class="tile"><div class="k">정답률</div><div class="v">${acc}<small> %</small></div></div>
@@ -1292,7 +1324,7 @@ addEventListener('keydown', e=>{
   if(e.key===' ' ){ const q=G.qs[G.i]; if(q) speak(q.w[0], true); e.preventDefault(); }
   if(e.key==='Escape') $('#quitBtn').click();
 });
-addEventListener('beforeunload', ()=>{ if(user) try{ localStorage.setItem(localKey(user.uid), JSON.stringify(data)); }catch(e){} });
+addEventListener('beforeunload', ()=>{ if(user && user.role!=='practice') try{ localStorage.setItem(localKey(user.uid), JSON.stringify(data)); }catch(e){} });
 
 /* =====================================================================
    교사: 반 만들기 · QR · 학생 학습 현황
