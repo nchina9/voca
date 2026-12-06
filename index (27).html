@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>고등 영어 어휘 3D 배틀</title>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+:root{
+  --bg:#0b0f16; --panel:#141a24; --panel2:#1b2330; --line:#2a3445;
+  --ink:#e8edf5; --ink2:#9aa7ba; --ink3:#6b778a;
+  --accent:#ffb020; --good:#2fbf71; --bad:#ef4b4b;
+  --s1:#1b64be; --s2:#338ced; --s3:#84b9f3; --s0:#3a4352;
+  --surface:#191919;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+/* ---------- login ---------- */
+#login{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1c2c48 0%,#0b0f16 70%)}
+.login-card{width:min(440px,92vw);background:rgba(20,26,36,.92);border:1px solid var(--line);border-radius:18px;padding:34px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.login-card h1{margin:6px 0 4px;font-size:28px;letter-spacing:-.5px}
+.login-card .sub{color:var(--ink2);margin-bottom:24px;font-size:14px}
+.logo{font-size:54px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:10px;border:none;background:#fff;color:#222;font-weight:700;font-size:16px}
+.gbtn svg{width:20px;height:20px}
+.or{color:var(--ink3);font-size:12px;margin:18px 0 10px}
+.local-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.local-row input{min-width:0;width:100%}
+.local-row #localBtn{grid-column:1/-1}
+.local-row input{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0e131b;color:var(--ink);font-size:15px}
+.btn{padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600}
+.btn.primary{background:var(--accent);color:#1a1200;border-color:var(--accent)}
+.btn.good{background:var(--good);border-color:var(--good);color:#04140b}
+.btn:hover{filter:brightness(1.12)}
+.note{color:var(--ink3);font-size:12px;margin-top:14px;line-height:1.5}
+.credit{color:var(--accent);font-size:13px;margin-top:22px;font-weight:700;letter-spacing:.3px}
+/* ---------- app shell ---------- */
+#app{background:var(--bg)}
+header.top{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .brand{font-weight:800;font-size:18px;white-space:nowrap}
+header.top .brand small{color:var(--accent);font-weight:700;font-size:12px;margin-left:8px}
+nav.tabs{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
+nav.tabs button{background:none;border:none;color:var(--ink2);padding:8px 12px;border-radius:8px;font-weight:600}
+nav.tabs button.on{background:var(--panel2);color:var(--ink)}
+.user{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);white-space:nowrap}
+.user img{width:30px;height:30px;border-radius:50%}
+.user .sync{font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line)}
+main{flex:1;overflow:auto;padding:22px}
+.wrap{max-width:1100px;margin:0 auto}
+footer.dev{padding:6px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);display:flex;justify-content:space-between;background:var(--panel)}
+footer.dev b{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--ink2);font-weight:600}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .k{font-size:12px;color:var(--ink2)}
+.tile .v{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink3);font-weight:500}
+.seg{display:inline-flex;background:#0e131b;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:none;border:none;color:var(--ink2);padding:7px 12px;border-radius:7px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.opt-row{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;margin:10px 0}
+.opt-row label.l{width:110px;color:var(--ink2);font-size:14px}
+.big-start{font-size:20px;padding:16px 40px;border-radius:14px}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hero .emo{font-size:62px}
+.hero p{color:var(--ink2);margin:6px 0 0;line-height:1.6}
+.progress{height:10px;background:#0e131b;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:var(--s2)}
+/* ---------- word list ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.filters input{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#0e131b;color:var(--ink);min-width:220px;font-size:15px}
+table.words{width:100%;border-collapse:collapse;font-size:14px}
+table.words th{position:sticky;top:-22px;background:var(--panel);text-align:left;color:var(--ink2);font-weight:600;padding:8px;border-bottom:1px solid var(--line);z-index:1}
+table.words td{padding:7px 8px;border-bottom:1px solid #1e2633;vertical-align:middle}
+table.words tr:hover td{background:#171e29}
+.w-en{font-weight:700;font-size:15px}
+.say{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.35)}
+.say:hover{color:var(--accent);border-color:var(--accent)}
+.say:after{content:" 🔊";font-size:.75em;opacity:.55}
+.qbox .q.say{border:none;pointer-events:auto}
+.qbox .q.say:after{font-size:.45em}
+.w-alt{color:var(--ink3);font-size:12px}
+.lv{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.stars{color:#ffc83d;letter-spacing:1px;white-space:nowrap}
+.stars .n{color:var(--ink2);font-size:12px;margin-left:4px;letter-spacing:0}
+.st{font-size:12px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.st.m{background:#163a26;color:#7fe0a8}
+.st.p{background:#1b2c45;color:#9cc7f5}
+.st.n{background:#232a35;color:var(--ink3)}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:3px 8px;font-size:13px}
+.streak-dots{display:inline-flex;gap:3px}
+.streak-dots i{width:9px;height:9px;border-radius:50%;background:#2a3343;display:inline-block}
+.streak-dots i.on{background:var(--s2)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;color:var(--ink2)}
+/* ---------- charts ---------- */
+.chart-box{position:relative}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#0e131b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:5}
+.tip b{display:block;margin-bottom:4px}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+table.data{border-collapse:collapse;font-size:13px;width:100%}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
+/* ---------- game ---------- */
+#game{background:#000}
+#game canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud .stat{background:rgba(8,12,18,.72);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 14px;font-weight:700;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
+.hud .stat small{display:block;font-size:11px;color:var(--ink2);font-weight:600}
+.hud .left,.hud .right{display:flex;gap:8px;pointer-events:auto}
+.qbox{position:absolute;left:50%;top:70px;transform:translateX(-50%);text-align:center;background:rgba(8,12,18,.78);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 28px 14px;min-width:min(560px,90vw);backdrop-filter:blur(5px)}
+.qbox .mode{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.5px}
+.qbox .q{font-size:clamp(26px,4.5vw,44px);font-weight:900;margin:2px 0;letter-spacing:-.5px}
+.qbox .meta{font-size:12px;color:var(--ink2);display:flex;gap:10px;justify-content:center;align-items:center}
+.qbox .speak{pointer-events:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:2px 8px}
+.timer{height:5px;background:rgba(255,255,255,.12);border-radius:4px;margin-top:8px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--accent);width:100%}
+.tlabel{position:absolute;transform:translate(-50%,0);pointer-events:auto;cursor:crosshair;background:rgba(10,14,20,.86);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;padding:7px 14px 8px;font-weight:800;font-size:clamp(14px,2.1vw,20px);white-space:nowrap;text-align:center;user-select:none;transition:border-color .15s,background .15s}
+.tlabel:hover{border-color:var(--accent);background:rgba(40,28,6,.92)}
+.tlabel .num{display:inline-block;background:var(--accent);color:#1a1200;border-radius:6px;font-size:12px;padding:1px 6px;margin-right:8px;vertical-align:2px}
+.tlabel .kind{display:block;font-size:10px;color:#aab4c4;font-weight:600;margin-top:1px}
+.tlabel.correct{border-color:var(--good);background:rgba(10,50,28,.92)}
+.tlabel.wrong{border-color:var(--bad);background:rgba(60,12,12,.92)}
+.tlabel.dead{opacity:0;transition:opacity .6s}
+.flash{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(36px,7vw,72px);font-weight:900;pointer-events:none;text-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0}
+.flash.show{animation:pop 1.1s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.answer-reveal{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(8,12,18,.85);border:1px solid var(--line);border-radius:12px;padding:10px 18px;font-size:16px;text-align:center;pointer-events:none}
+.answer-reveal b{color:var(--good)}
+.crosshair{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid rgba(255,176,32,.85);border-radius:50%;pointer-events:none;display:none}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:rgba(255,176,32,.85)}
+.crosshair:before{left:50%;top:-8px;bottom:-8px;width:2px;margin-left:-1px}
+.crosshair:after{top:50%;left:-8px;right:-8px;height:2px;margin-top:-1px}
+.game-credit{position:absolute;right:12px;bottom:8px;font-size:12px;color:rgba(255,255,255,.65);pointer-events:none}
+.game-credit b{color:var(--accent)}
+.help{position:absolute;left:12px;bottom:8px;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none}
+/* ---------- result ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal .box{width:min(640px,94vw);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.modal h2{margin:0 0 14px}
+.wr-list{font-size:14px;margin-top:10px}
+.wr-list div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.wr-list span:last-child{color:var(--ink2)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#0e131b;border:1px solid var(--line);padding:10px 18px;border-radius:10px;z-index:99;font-size:14px}
+pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;color:#cfd8e6}
+/* ---------- 학생 로그인 / 교사 ---------- */
+.role-h{font-weight:800;font-size:16px;text-align:left;margin:4px 0 8px}
+.class-info{background:#0e131b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;text-align:left}
+.class-info b{display:block;font-size:17px}.class-info span{font-size:12px;color:var(--ink2)}
+.form{display:grid;gap:8px}.form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.form input{padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e131b;color:var(--ink);font-size:16px;min-width:0;width:100%}
+.form .btn{padding:13px;font-size:16px}
+.qr-card{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.qr-img{background:#fff;border-radius:12px;padding:10px;width:220px;height:220px;display:flex;align-items:center;justify-content:center;color:#333;flex:none}
+.qr-img svg{width:100%;height:100%}
+.qr-img.big{width:min(480px,80vw);height:min(480px,80vw);margin:10px auto}
+.qr-info{flex:1;min-width:240px}
+.code-big{font-size:18px;color:var(--ink2)}.code-big b{color:var(--accent);font-size:24px;letter-spacing:3px}
+.url{font-size:12px;color:var(--ink3);word-break:break-all;margin:4px 0 8px}
+.steps{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:14px;line-height:1.7}
+.hbars{display:grid;gap:6px}
+.hrow{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:13px}
+.hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htrack{display:flex;gap:2px;height:18px;background:#0e131b;border-radius:4px;overflow:hidden}
+.htrack i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.htrack.col{flex-direction:column;height:26px;background:none;gap:2px}.htrack.col i{height:12px;border-radius:0 3px 3px 0}
+.htrack i.z{background:none;min-width:0}
+.hv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.hv span{color:var(--ink3);margin-left:4px}
+.filters input#cwSearch{min-width:180px}
+#stuTable td:nth-child(2),#stuTable th:nth-child(2){text-align:left}
+@media print{
+  body.printing *{visibility:hidden!important}
+  body.printing #printArea,body.printing #printArea *{visibility:visible!important}
+  body.printing #printArea{position:fixed;left:0;top:0;width:100%;background:#fff!important;color:#000!important;border:none;display:block;text-align:center}
+  body.printing #printArea .qr-img{width:360px;height:360px;margin:20px auto}
+  body.printing #printArea *{color:#000!important}
+  body.printing .no-print,body.printing .no-print *{display:none!important}
+}
+@media (max-width:720px){
+  .hrow{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 86px;font-size:12px}
+  header.top{flex-wrap:wrap;padding:8px 10px}
+  nav.tabs{margin-left:0;order:3;width:100%}
+  main{padding:12px}
+  .qbox{top:62px;padding:10px 16px}
+  .hud .stat{padding:6px 10px;font-size:13px}
+  .opt-row label.l{width:100%}
+  .tlabel{font-size:13px;padding:5px 9px 6px}
+  .tlabel .num{margin-right:4px}
+  .help{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="screen">
+  <div class="login-card">
+    <div class="logo">🎯</div>
+    <h1>고등 영어 어휘 3D 배틀</h1>
+    <div class="sub">교육부 기본 어휘 3,000 · 적기를 격추하며 외우는 3지선다</div>
+
+    <div id="stuBox">
+      <div class="role-h">🎒 학생 입장</div>
+      <div id="classInfo" class="class-info hidden"></div>
+      <div class="form">
+        <input id="sCode" placeholder="반 코드 6자리 (QR로 들어오면 자동 입력)" maxlength="6" autocapitalize="characters" autocomplete="off">
+        <div class="two">
+          <input id="sId" placeholder="학번" maxlength="20" inputmode="numeric" autocomplete="off">
+          <input id="sName" placeholder="이름" maxlength="20" autocomplete="off">
+        </div>
+        <input id="sPin" type="password" placeholder="비밀번호 (4자리 이상)" maxlength="30" autocomplete="current-password">
+        <button class="btn primary" id="sBtn">입장하기</button>
+      </div>
+      <div class="note">처음 입장하면 입력한 <b>비밀번호로 계정이 만들어집니다.</b> 다음에도 같은 학번·비밀번호로 들어오면 기록이 그대로 이어집니다.</div>
+    </div>
+
+    <div id="teacherBox">
+      <div class="or">교사</div>
+      <button class="gbtn" id="googleBtn">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        교사 · Google 계정으로 로그인
+      </button>
+      <div class="note">교사는 반을 만들고 QR 코드를 학생에게 나눠 준 뒤, 그 반 학생들의 학습 현황을 볼 수 있습니다.</div>
+    </div>
+
+    <div id="cfgNote" class="note hidden" style="text-align:left">⚠️ 반·QR·교사 기능과 학생 계정을 쓰려면 파일 상단의 <b>FIREBASE_CONFIG</b>를 채운 뒤 웹 서버(https)에 올려야 합니다. 설정 전에는 아래 <b>로컬 모드</b>로 이 기기에만 기록이 저장됩니다.</div>
+    <div id="localBox" class="hidden">
+      <div class="or">로컬 모드 (이 기기에만 저장)</div>
+      <div class="local-row">
+        <input id="localName" placeholder="이름" maxlength="20">
+        <input id="localPin" placeholder="비밀번호 (숫자 4자리↑)" type="password" inputmode="numeric" maxlength="12">
+        <button class="btn" id="localBtn">시작</button>
+      </div>
+    </div>
+    <div class="note">🔒 학생 기록은 본인과 그 반 담당 선생님만 볼 수 있습니다.</div>
+    <div class="credit">개발자 · 신윤기 수석</div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="screen hidden">
+  <header class="top">
+    <div class="brand">🎯 어휘 3D 배틀<small>개발자 신윤기 수석</small></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="teacher" id="teacherTabBtn" class="hidden">👩‍🏫 우리 반</button>
+      <button data-tab="home" class="on">🚀 게임</button>
+      <button data-tab="words">📖 전체 단어</button>
+      <button data-tab="stats">📊 학습 그래프</button>
+      <button data-tab="wrong">📝 오답 노트</button>
+      <button data-tab="settings">⚙️ 내 기록 관리</button>
+    </nav>
+    <div class="user"><img id="uPhoto" class="hidden" alt=""><span id="uName"></span><span class="sync" id="uSync"></span><button class="btn" id="logoutBtn" style="padding:6px 10px">로그아웃</button></div>
+  </header>
+  <main><div class="wrap">
+
+    <!-- TEACHER -->
+    <div id="tab-teacher" class="hidden">
+      <div class="card">
+        <h2>👩‍🏫 우리 반 학습 현황</h2>
+        <div class="filters" style="margin-bottom:0">
+          <div class="seg" id="classSeg"></div>
+          <input id="newClassName" placeholder="새 반 이름 (예: 2학년 3반)" maxlength="30">
+          <button class="btn primary" id="newClassBtn">+ 반 만들기</button>
+          <button class="btn" id="refreshBtn">↻ 새로고침</button>
+        </div>
+      </div>
+      <div id="teacherPanel"></div>
+    </div>
+
+    <!-- HOME -->
+    <div id="tab-home">
+      <div class="card hero">
+        <div class="emo">✈️🚜🚢</div>
+        <div style="flex:1;min-width:260px">
+          <h2 style="margin:0">출격 준비!</h2>
+          <p>문제의 정답이 적힌 <b>적군 비행기·탱크·선박</b>을 클릭(또는 키보드 <b>1·2·3</b>)해서 미사일로 타격하세요. 정답이면 폭파! 틀리면 정답을 확인하고 다음 문제로 넘어갑니다.<br>
+          한 단어를 <b>3번 연속</b> 맞히면 <b>완전 학습(3차 완료)</b>되어 이후 게임에 출제되지 않습니다. 아직 덜 나온 단어부터 출제되어 전체 단어가 골고루 나옵니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>게임 설정</h2>
+        <div class="opt-row"><label class="l">문제 유형</label>
+          <div class="seg" data-opt="mode"><button data-v="ko" class="on">한글 뜻 맞추기</button><button data-v="en">영단어 맞추기</button><button data-v="mix">섞어서</button></div></div>
+        <div class="opt-row"><label class="l">어휘 수준</label>
+          <div class="seg" data-opt="level"><button data-v="0" class="on">전체</button><button data-v="1">초등(*)</button><button data-v="2">중등(**)</button><button data-v="3">고등</button></div></div>
+        <div class="opt-row"><label class="l">문제 수</label>
+          <div class="seg" data-opt="count"><button data-v="10">10</button><button data-v="20" class="on">20</button><button data-v="30">30</button><button data-v="50">50</button></div></div>
+        <div class="opt-row"><label class="l">제한 시간</label>
+          <div class="seg" data-opt="time"><button data-v="0">없음</button><button data-v="15" class="on">15초</button><button data-v="10">10초</button><button data-v="6">6초</button></div></div>
+        <div class="opt-row"><label class="l">소리 / 발음</label>
+          <div class="seg" data-opt="sound"><button data-v="1" class="on">효과음 켬</button><button data-v="0">끔</button></div>
+          <div class="seg" data-opt="tts"><button data-v="1" class="on">발음 듣기 켬</button><button data-v="0">끔</button></div></div>
+        <div class="opt-row" style="margin-top:18px">
+          <button class="btn primary big-start" id="startBtn">🚀 출격 시작</button>
+          <span id="poolInfo" style="color:var(--ink2);font-size:14px"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>나의 진행 상황</h2>
+        <div class="grid g4" id="homeTiles"></div>
+        <div style="margin-top:14px"><div class="progress"><i id="homeBar" style="width:0"></i></div>
+        <div style="font-size:12px;color:var(--ink2);margin-top:6px" id="homeBarTxt"></div></div>
+      </div>
+    </div>
+
+    <!-- WORDS -->
+    <div id="tab-words" class="hidden">
+      <div class="card">
+        <h2>전체 단어 보기 <span style="font-size:13px;color:var(--ink2);font-weight:500">★ = 게임에서 정답을 맞힌 횟수 · ● = 현재 연속 정답</span></h2>
+        <div class="filters">
+          <input id="wSearch" placeholder="🔍 영단어 또는 뜻 검색">
+          <div class="seg" id="wLevel"><button data-v="0" class="on">전체</button><button data-v="1">초등</button><button data-v="2">중등</button><button data-v="3">고등</button></div>
+          <div class="seg" id="wState"><button data-v="all" class="on">모두</button><button data-v="new">미출제</button><button data-v="prog">학습 중</button><button data-v="done">완전 학습</button></div>
+          <div class="seg" id="wSort"><button data-v="abc" class="on">ABC순</button><button data-v="star">★ 많은순</button><button data-v="wrong">오답 많은순</button></div>
+        </div>
+        <div id="wCount" style="font-size:13px;color:var(--ink2);margin-bottom:6px"></div>
+        <table class="words"><thead><tr><th>#</th><th>단어</th><th>뜻</th><th>수준</th><th>정답 ★</th><th>연속</th><th>상태</th><th></th></tr></thead><tbody id="wBody"></tbody></table>
+        <div class="pager" id="wPager"></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div id="tab-stats" class="hidden">
+      <div class="card"><h2>학습 요약</h2><div class="grid g4" id="statTiles"></div></div>
+      <div class="card">
+        <h2>1·2·3차 학습량 (수준별)</h2>
+        <h3>1차 = 1회 연속 정답 달성 · 2차 = 2회 연속 · 3차 = 3회 연속(완전 학습, 출제 제외) — 해당 단계에 도달한 단어 수</h3>
+        <div class="legend"><span><i style="background:var(--s1)"></i>1차</span><span><i style="background:var(--s2)"></i>2차</span><span><i style="background:var(--s3)"></i>3차(완전 학습)</span></div>
+        <div class="chart-box" id="chartStage"></div>
+        <details><summary>표로 보기</summary><div id="tableStage"></div></details>
+      </div>
+      <div class="card">
+        <h2>전체 어휘 단계 분포</h2>
+        <h3>3,001개 단어가 지금 어느 단계에 있는지 (최고 도달 단계 기준)</h3>
+        <div class="legend"><span><i style="background:var(--s0)"></i>미출제·미정답</span><span><i style="background:var(--s1)"></i>1차</span><span><i style="background:var(--s2)"></i>2차</span><span><i style="background:var(--s3)"></i>3차</span></div>
+        <div class="chart-box" id="chartDist"></div>
+      </div>
+      <div class="card">
+        <h2>날짜별 누적 학습량</h2>
+        <div class="legend"><span><i style="background:var(--s1)"></i>1차 누적</span><span><i style="background:var(--s2)"></i>2차 누적</span><span><i style="background:var(--s3)"></i>3차 누적</span></div>
+        <div class="chart-box" id="chartDaily"></div>
+        <details><summary>표로 보기</summary><div id="tableDaily"></div></details>
+      </div>
+    </div>
+
+    <!-- WRONG NOTE -->
+    <div id="tab-wrong" class="hidden">
+      <div class="card">
+        <h2>오답 노트</h2>
+        <p style="color:var(--ink2);margin-top:0">한 번이라도 틀렸고 아직 완전 학습되지 않은 단어입니다.</p>
+        <div class="btns" style="margin:0 0 12px"><button class="btn primary" id="wrongPlayBtn">📝 오답 단어로 출격</button></div>
+        <table class="words"><thead><tr><th>단어</th><th>뜻</th><th>오답</th><th>정답 ★</th><th>연속</th><th></th></tr></thead><tbody id="wrongBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>🔒 개인 기록 보호</h2>
+        <div id="privacyBody" style="color:var(--ink2);line-height:1.7"></div>
+      </div>
+      <div class="card">
+        <h2>내 기록 관리</h2>
+        <div class="btns" style="margin-top:0">
+          <button class="btn" id="exportBtn">💾 학습 기록 내보내기(JSON)</button>
+          <button class="btn" id="importBtn">📂 기록 가져오기</button>
+          <button class="btn" id="resetBtn" style="border-color:var(--bad);color:#ff9b9b">⚠️ 학습 기록 초기화</button>
+          <input type="file" id="importFile" accept=".json" class="hidden">
+        </div>
+      </div>
+    </div>
+
+  </div></main>
+  <footer class="dev"><span>고등 영어 어휘 3D 배틀 · 기본 어휘 3,001개</span><span>개발자 <b>신윤기 수석</b></span></footer>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="screen hidden">
+  <div id="stage" style="position:absolute;inset:0"></div>
+  <div id="labels" style="position:absolute;inset:0;pointer-events:none"></div>
+  <div class="hud">
+    <div class="left">
+      <div class="stat"><small>문제</small><span id="hQ">1/20</span></div>
+      <div class="stat"><small>점수</small><span id="hScore">0</span></div>
+      <div class="stat"><small>콤보</small><span id="hCombo">0</span></div>
+    </div>
+    <div class="right">
+      <div class="stat"><small>정답</small><span id="hRight" style="color:var(--good)">0</span> / <span id="hWrong" style="color:var(--bad)">0</span></div>
+      <button class="btn" id="quitBtn">✕ 그만하기</button>
+    </div>
+  </div>
+  <div class="qbox" id="qbox">
+    <div class="mode" id="qMode">한글 뜻 맞추기</div>
+    <div class="q" id="qText">-</div>
+    <div class="meta"><span id="qLv"></span><span id="qStars"></span><button class="speak" id="speakBtn">🔊</button></div>
+    <div class="timer"><i id="qTimer"></i></div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="answer-reveal hidden" id="reveal"></div>
+  <div class="crosshair" id="cross"></div>
+  <div class="help">클릭 / 터치 또는 키보드 1·2·3으로 발사</div>
+  <div class="game-credit">개발자 <b>신윤기 수석</b></div>
+</section>
+
+<div id="modalRoot"></div>
+
+<script type="module">
+/* =====================================================================
+   Firebase 설정 — Google 로그인 + 클라우드 저장을 쓰려면 여기를 채우세요.
+   (Firebase 콘솔 → 프로젝트 설정 → 내 앱 → SDK 설정 및 구성)
+   비워 두면 로컬 모드(이 브라우저에만 저장)로 동작합니다.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB7A7pa4N4cis-QicLE5u5gPJ9ZmTFYauk",
+  authDomain: "data-centaur-420214.firebaseapp.com",
+  projectId: "data-centaur-420214",
+  storageBucket: "data-centaur-420214.firebasestorage.app",
+  messagingSenderId: "221135272115",
+  appId: "1:221135272115:web:eac6bfb2463e73a7d0d8c6",
+  measurementId: "G-1BRQTWNQXH"
+};
+
+import * as THREE from 'three';
+
+/* ---------- 단어 데이터: [영단어, 뜻, 수준(1초등 2중등 3고등), 파생어, 이형] ---------- */
+const WORDS = [["a","하나의, 어떤",1,"an",""],["abandon","버리다, 포기하다",3,"",""],["able","~할 수 있는",2,"disabled",""],["aboard","탑승한, 승선하여",3,"",""],["abort","중단하다, 낙태하다",3,"abortion",""],["abound","풍부하다",3,"abundant",""],["about","~에 대하여, 약",1,"",""],["above","~위에",1,"",""],["abroad","해외에, 해외로",3,"",""],["absent","결석한, 없는",3,"",""],["absolute","절대적인, 완전한",2,"",""],["absorb","흡수하다, 열중시키다",3,"",""],["abstract","추상적인, 요약",3,"administration",""],["absurd","터무니없는, 불합리한",3,"",""],["abuse","남용, 학대하다",3,"",""],["academy","학원, 학회",3,"",""],["accelerate","가속하다",3,"",""],["accent","억양, 강세",2,"",""],["accept","받아들이다",2,"",""],["access","접근, 이용",2,"",""],["accident","사고, 우연",2,"",""],["accommodate","수용하다, 숙박시키다",3,"",""],["accompany","동반하다",3,"",""],["accomplish","성취하다",3,"",""],["accord","일치, 합의",3,"",""],["account","계좌, 설명, 차지하다",2,"",""],["accumulate","축적하다",3,"",""],["accurate","정확한",3,"",""],["accuse","고발하다, 비난하다",2,"",""],["ache","아픔, 쑤시다",3,"headache",""],["achieve","달성하다, 이루다",2,"",""],["acid","산, 산성의",3,"",""],["acknowledge","인정하다",3,"",""],["acquire","얻다, 습득하다",3,"",""],["acquisition","습득, 획득",3,"",""],["across","가로질러, 건너서",1,"",""],["act","행동하다, 행위",1,"actual, interact",""],["adapt","적응하다, 각색하다",2,"",""],["add","더하다",1,"",""],["addict","중독자, 중독되다",3,"",""],["address","주소, 연설하다",1,"",""],["adequate","적절한, 충분한",3,"",""],["adjust","조정하다, 적응하다",3,"",""],["administer","관리하다, 집행하다",3,"",""],["admire","감탄하다, 존경하다",2,"",""],["admit","인정하다, 입장을 허락하다",2,"admission",""],["adolescent","청소년",3,"",""],["adopt","채택하다, 입양하다",2,"",""],["adult","성인, 어른",1,"",""],["advance","전진, 발전하다",2,"",""],["advantage","이점, 유리함",2,"disadvantage",""],["adventure","모험",2,"",""],["adverse","불리한, 부정적인",3,"",""],["advertize","광고하다",2,"","advertise"],["advice","충고, 조언",2,"",""],["advise","충고하다",2,"",""],["advocate","옹호하다, 지지자",3,"",""],["aesthetic","미적인, 미학의",3,"",""],["affair","일, 사건",2,"",""],["affect","영향을 미치다",2,"affection",""],["afford","~할 여유가 있다",2,"",""],["afraid","두려워하는",1,"",""],["after","~후에",1,"",""],["afternoon","오후",1,"",""],["again","다시",1,"",""],["against","~에 반대하여",1,"",""],["age","나이, 시대",1,"",""],["agency","대리점, 기관",3,"",""],["agenda","안건, 의제",3,"",""],["agent","대리인, 요원",2,"",""],["aggress","공격하다",3,"aggressive",""],["ago","~전에",1,"",""],["agree","동의하다",1,"disagree",""],["agriculture","농업",3,"",""],["ahead","앞에, 앞으로",1,"",""],["aid","원조, 돕다",2,"",""],["aim","목표, 겨누다",2,"",""],["air","공기, 공중",1,"",""],["airline","항공사",2,"",""],["airplane","비행기",1,"","aeroplane"],["airport","공항",2,"",""],["alarm","경보, 놀라게 하다",2,"",""],["album","앨범",1,"",""],["alcohol","술, 알코올",2,"",""],["alert","경계하는, 경보",3,"",""],["alien","외계인, 외국의",3,"",""],["alike","비슷한, 똑같이",3,"",""],["alive","살아 있는",2,"",""],["all","모든, 전부",1,"",""],["allocate","할당하다",3,"",""],["allow","허락하다",2,"",""],["ally","동맹국, 협력자",3,"",""],["almost","거의",1,"",""],["alone","혼자, 홀로",1,"",""],["along","~을 따라",1,"",""],["alongside","~옆에, 나란히",3,"",""],["aloud","소리 내어",2,"",""],["already","이미, 벌써",1,"",""],["alright","괜찮은",1,"",""],["also","또한",1,"",""],["alter","바꾸다, 변경하다",2,"",""],["alternate","번갈아 하다, 교대의",3,"alternative",""],["although","비록 ~이지만",2,"",""],["altogether","완전히, 전부",2,"",""],["always","항상",1,"",""],["amaze","놀라게 하다",2,"",""],["ambassador","대사",3,"",""],["ambition","야망, 포부",3,"ambitious",""],["ambulance","구급차",2,"",""],["among","~사이에",2,"",""],["amount","양, 총액",2,"",""],["amuse","즐겁게 하다",2,"",""],["analysis","분석",2,"",""],["analyze","분석하다",3,"","analyse"],["anchor","닻, 고정시키다",3,"",""],["ancient","고대의",3,"",""],["and","그리고",1,"",""],["angel","천사",2,"",""],["anger","분노",2,"",""],["angle","각도, 관점",3,"",""],["animal","동물",1,"",""],["anniversary","기념일",3,"",""],["announce","발표하다",2,"",""],["annoy","짜증나게 하다",2,"",""],["annual","매년의, 연간의",2,"",""],["another","또 다른",1,"",""],["answer","대답, 답하다",1,"",""],["ant","개미",2,"",""],["anticipate","예상하다, 기대하다",3,"",""],["anxiety","불안, 걱정",3,"",""],["anxious","불안한, 열망하는",2,"",""],["any","어떤, 아무",1,"",""],["apart","떨어져, 따로",2,"",""],["apartment","아파트",1,"",""],["apology","사과",3,"",""],["apparent","명백한, 외관상의",3,"",""],["appeal","호소하다, 매력",2,"",""],["appear","나타나다, ~인 것 같다",2,"disappear",""],["apple","사과",1,"",""],["apply","지원하다, 적용하다",2,"applicant",""],["appoint","임명하다, 지정하다",2,"",""],["appreciate","감사하다, 감상하다",2,"",""],["approach","접근하다, 접근법",2,"",""],["appropriate","적절한",2,"",""],["approve","승인하다, 찬성하다",3,"",""],["approximate","대략의, 근사치의",3,"",""],["architect","건축가",3,"architecture",""],["area","지역, 분야",1,"",""],["argue","논쟁하다, 주장하다",2,"",""],["arise","발생하다, 생기다",3,"",""],["arm","팔, 무장시키다",1,"",""],["army","군대, 육군",2,"",""],["around","주위에, 약",1,"",""],["arrange","배열하다, 준비하다",2,"",""],["arrest","체포하다",2,"",""],["arrive","도착하다",1,"",""],["arrow","화살",3,"",""],["art","예술, 미술",1,"",""],["article","기사, 물품, 관사",2,"",""],["artifice","책략, 기교",3,"artificial",""],["as","~처럼, ~로서",1,"",""],["aside","옆에, 따로",2,"",""],["ask","묻다, 요청하다",1,"",""],["asleep","잠든",2,"",""],["aspect","측면, 양상",3,"",""],["aspire","열망하다",3,"",""],["assault","폭행, 공격",3,"",""],["assemble","모으다, 조립하다",3,"",""],["assert","주장하다",3,"",""],["assess","평가하다",2,"",""],["asset","자산",3,"",""],["assign","할당하다, 배정하다",2,"assignment",""],["assist","돕다",2,"assistant",""],["associate","연관시키다, 동료",2,"",""],["assume","가정하다, 떠맡다",2,"",""],["assure","보장하다, 확신시키다",3,"",""],["astonish","깜짝 놀라게 하다",3,"",""],["at","~에서",1,"",""],["athlete","운동선수",3,"",""],["atmosphere","대기, 분위기",2,"",""],["atom","원자",3,"",""],["attach","붙이다, 첨부하다",2,"",""],["attack","공격하다",2,"",""],["attempt","시도하다",2,"",""],["attend","참석하다, 주의하다",2,"",""],["attention","주의, 관심",2,"",""],["attitude","태도",2,"",""],["attract","끌다, 매혹하다",2,"",""],["attribute","~탓으로 돌리다, 속성",3,"",""],["auction","경매",3,"",""],["audience","청중, 관객",2,"",""],["aunt","이모, 고모",1,"",""],["authentic","진짜의, 진정한",3,"",""],["author","저자, 작가",3,"",""],["automatic","자동의",2,"",""],["autumn","가을",1,"",""],["avail","이익, 도움이 되다",3,"available",""],["average","평균, 보통의",2,"",""],["avoid","피하다",2,"",""],["await","기다리다",3,"",""],["awake","깨어 있는, 깨우다",2,"",""],["award","상, 수여하다",2,"",""],["aware","알고 있는, 인식하는",2,"unaware",""],["away","떨어져, 멀리",1,"",""],["awe","경외감",3,"awful",""],["awkward","어색한, 서투른",2,"",""],["baby","아기",1,"",""],["back","뒤, 등, 뒤로",1,"",""],["background","배경",2,"",""],["bacon","베이컨",2,"",""],["bad","나쁜",1,"",""],["badminton","배드민턴",1,"",""],["bag","가방",1,"",""],["bake","굽다",1,"",""],["balance","균형",2,"",""],["ball","공",1,"",""],["balloon","풍선",2,"",""],["ban","금지하다, 금지",3,"",""],["banana","바나나",1,"",""],["band","악단, 띠",2,"",""],["bang","쾅 치다",2,"",""],["bank","은행, 둑",1,"",""],["bankrupt","파산한",3,"",""],["bar","막대, 술집",2,"",""],["bare","벌거벗은, 맨-",2,"",""],["bargain","흥정하다, 싼 물건",3,"",""],["bark","짖다, 나무껍질",2,"",""],["barrier","장벽, 장애물",3,"",""],["base","기초, 근거지",1,"",""],["baseball","야구",1,"",""],["basis","기초, 근거",2,"",""],["basket","바구니",1,"",""],["basketball","농구",1,"",""],["bat","방망이, 박쥐",1,"",""],["bath","목욕",1,"",""],["battery","배터리, 건전지",2,"",""],["battle","전투",2,"",""],["bay","만(灣)",2,"",""],["be","~이다, 있다",1,"",""],["beach","해변",1,"",""],["beam","광선, 기둥",3,"",""],["bean","콩",2,"",""],["bear","곰, 견디다, 낳다",1,"",""],["beard","턱수염",3,"",""],["beast","짐승",3,"",""],["beat","이기다, 때리다, 박자",2,"",""],["beauty","아름다움, 미인",1,"",""],["because","~때문에",1,"",""],["become","~이 되다",1,"",""],["bed","침대",1,"",""],["bee","벌",1,"",""],["beef","소고기",1,"",""],["beer","맥주",2,"",""],["before","~전에",1,"",""],["beg","간청하다, 구걸하다",2,"",""],["begin","시작하다",1,"",""],["behalf","이익, 대신",3,"",""],["behave","행동하다",3,"behavior / blank** behaviour",""],["behind","~뒤에",1,"",""],["belief","믿음, 신념",2,"",""],["believe","믿다",1,"",""],["bell","종, 벨",1,"",""],["belong","속하다",2,"",""],["below","~아래에",1,"",""],["belt","벨트, 허리띠",1,"",""],["bench","벤치, 긴 의자",2,"",""],["bend","구부리다",2,"",""],["beneath","~의 아래에",2,"",""],["benefit","이익, 혜택",2,"",""],["beside","~옆에",1,"",""],["bet","내기하다, 확신하다",2,"",""],["betray","배신하다",3,"",""],["between","~사이에",1,"",""],["beyond","~저편에, ~을 넘어서",2,"",""],["bias","편견, 편향",3,"",""],["big","큰",1,"",""],["bike","자전거",1,"",""],["bill","청구서, 법안, 지폐",1,"",""],["billion","10억",2,"",""],["bin","쓰레기통, 통",2,"",""],["bind","묶다, 구속하다",2,"",""],["biography","전기(傳記)",3,"",""],["biology","생물학",3,"",""],["bird","새",1,"",""],["birth","탄생, 출생",1,"",""],["biscuit","비스킷",1,"",""],["bit","조금, 작은 조각",2,"",""],["bite","물다, 한 입",2,"",""],["bitter","쓴, 쓰라린",2,"",""],["black","검은",1,"",""],["blame","비난하다, 탓하다",2,"",""],["blanket","담요",2,"",""],["blast","폭발, 돌풍",3,"",""],["blend","섞다, 혼합",3,"",""],["bless","축복하다",2,"",""],["blind","눈먼, 맹목적인",2,"",""],["blink","눈을 깜박이다",3,"",""],["block","막다, 블록, 구역",2,"",""],["blonde","금발의",2,"",""],["blood","피, 혈액",1,"",""],["bloom","꽃이 피다, 개화",2,"",""],["blossom","꽃, 꽃피다",3,"",""],["blow","불다, 타격",2,"",""],["blue","파란",1,"",""],["board","판자, 이사회, 탑승하다",1,"",""],["boat","배, 보트",1,"",""],["body","몸, 신체",1,"embody",""],["boil","끓다, 끓이다",2,"",""],["bold","대담한, 굵은",3,"",""],["bomb","폭탄",2,"",""],["bond","유대, 채권",2,"",""],["bone","뼈",1,"",""],["book","책, 예약하다",1,"",""],["boom","호황, 쾅 소리",2,"",""],["boost","증가시키다, 북돋우다",3,"",""],["boot","부츠, 장화",2,"",""],["border","국경, 경계",3,"",""],["bore","지루하게 하다",2,"",""],["borrow","빌리다",1,"",""],["boss","상사, 사장",2,"",""],["both","둘 다",1,"",""],["bother","괴롭히다, 신경 쓰다",2,"",""],["bottle","병",1,"",""],["bottom","맨 아래, 바닥",1,"",""],["bounce","튀다, 튀어 오르다",2,"",""],["boundary","경계, 한계",3,"",""],["bow","절하다, 활",2,"",""],["bowl","그릇, 사발",2,"",""],["box","상자",1,"",""],["boy","소년",1,"",""],["brain","뇌, 두뇌",2,"",""],["brake","브레이크, 제동",2,"",""],["branch","나뭇가지, 지점",2,"",""],["brand","상표, 브랜드",2,"",""],["brave","용감한",1,"",""],["bread","빵",1,"",""],["break","깨다, 휴식",1,"",""],["breakfast","아침 식사",1,"",""],["breast","가슴",2,"",""],["breath","숨, 호흡",2,"",""],["breathe","숨 쉬다",2,"",""],["breed","기르다, 번식하다, 품종",3,"",""],["breeze","산들바람",3,"",""],["brick","벽돌",2,"",""],["bridge","다리",1,"",""],["brief","간단한, 짧은",2,"",""],["bright","밝은, 영리한",1,"",""],["brilliant","훌륭한, 눈부신",2,"",""],["bring","가져오다",1,"",""],["broad","넓은",2,"",""],["broadcast","방송하다",3,"",""],["brother","형제",1,"",""],["brown","갈색의",1,"",""],["brush","붓, 솔질하다",1,"",""],["brute","짐승, 잔인한",3,"brutal",""],["bubble","거품",2,"",""],["budget","예산",2,"",""],["bug","벌레, 오류",2,"",""],["build","짓다, 세우다",1,"",""],["bulk","대부분, 부피",3,"",""],["bull","황소",3,"",""],["bully","괴롭히다, 약자를 괴롭히는 사람",3,"",""],["bump","부딪치다, 혹",2,"",""],["bunch","다발, 송이",2,"",""],["bundle","묶음, 꾸러미",3,"",""],["burden","짐, 부담",3,"",""],["burn","타다, 태우다",1,"",""],["burst","터지다, 파열",2,"",""],["bury","묻다, 매장하다",2,"",""],["bus","버스",1,"",""],["bush","덤불, 관목",2,"",""],["business","사업, 일",1,"",""],["busy","바쁜",1,"",""],["but","그러나",1,"",""],["butcher","정육점 주인",3,"",""],["butter","버터",1,"",""],["button","단추, 버튼",1,"",""],["buy","사다",1,"",""],["buzz","윙윙거리다",3,"",""],["by","~옆에, ~에 의해",1,"",""],["cable","케이블, 전선",2,"",""],["cage","새장, 우리",2,"",""],["cake","케이크",1,"",""],["calculate","계산하다",2,"calculator",""],["calendar","달력",2,"",""],["call","부르다, 전화하다",1,"",""],["calm","침착한, 고요한",2,"",""],["camera","카메라",1,"",""],["camp","캠프, 야영하다",1,"",""],["campaign","캠페인, 운동",1,"",""],["can","~할 수 있다, 깡통",1,"",""],["cancel","취소하다",3,"",""],["cancer","암",3,"",""],["candidate","후보자, 지원자",3,"",""],["candy","사탕",1,"",""],["canvas","캔버스, 화폭",3,"",""],["cap","모자, 뚜껑",1,"",""],["capable","~할 수 있는, 유능한",2,"",""],["cape","곶, 망토",2,"",""],["capital","수도, 자본, 대문자",2,"",""],["captain","선장, 주장",2,"",""],["capture","포획하다, 사로잡다",3,"",""],["car","자동차",1,"",""],["card","카드",1,"",""],["care","돌봄, 관심, 걱정하다",1,"",""],["career","경력, 직업",2,"",""],["carpet","카펫, 양탄자",2,"",""],["carrot","당근",1,"",""],["carry","나르다, 운반하다",1,"",""],["cart","수레, 카트",2,"",""],["carve","조각하다, 새기다",3,"",""],["case","경우, 사례, 상자",1,"casual",""],["cash","현금",1,"",""],["cast","던지다, 배역",2,"",""],["castle","성",2,"",""],["cat","고양이",1,"",""],["catalogue","목록, 카탈로그",2,"","catalog"],["catch","잡다",1,"",""],["category","범주, 부문",2,"",""],["cater","음식을 제공하다, 충족시키다",3,"",""],["cattle","소, 가축",3,"",""],["cause","원인, 야기하다",2,"causal",""],["caution","조심, 경고",3,"",""],["cave","동굴",3,"",""],["cease","그치다, 중지하다",3,"",""],["ceiling","천장",2,"",""],["celebrate","축하하다",3,"",""],["celebrity","유명인",3,"",""],["cell","세포, 휴대전화",2,"",""],["censor","검열하다",3,"",""],["center","중심, 센터",1,"",""],["century","세기, 100년",2,"",""],["certain","확실한, 어떤",1,"",""],["certificate","증명서, 자격증",3,"",""],["chain","사슬, 체인",2,"",""],["chair","의자",1,"",""],["chairman","의장, 회장",2,"",""],["challenge","도전, 도전하다",2,"",""],["chamber","방, 회의소",3,"",""],["champion","챔피언, 우승자",2,"",""],["chance","기회, 가능성",1,"",""],["change","변하다, 변화, 잔돈",1,"",""],["channel","채널, 경로",2,"",""],["chaos","혼돈, 혼란",3,"",""],["character","성격, 등장인물, 문자",2,"",""],["characteristic","특징, 특유의",2,"",""],["charge","요금, 책임, 청구하다",2,"discharge",""],["charity","자선, 자선단체",3,"",""],["charm","매력",2,"",""],["chart","도표",2,"",""],["chase","뒤쫓다",2,"",""],["chat","잡담하다",2,"",""],["cheap","값싼",1,"",""],["check","확인하다, 수표",1,"","cheque"],["cheek","뺨",2,"",""],["cheer","환호하다, 응원하다",2,"",""],["cheese","치즈",1,"",""],["chef","요리사",3,"",""],["chemical","화학의, 화학물질",3,"",""],["chest","가슴, 상자",2,"",""],["chew","씹다",2,"",""],["chicken","닭, 닭고기",1,"",""],["chief","주요한, 우두머리",2,"",""],["child","아이",1,"",""],["chill","냉기, 오싹함",3,"",""],["chin","턱",3,"",""],["chip","조각, 칩",2,"",""],["chocolate","초콜릿",1,"",""],["choice","선택",2,"",""],["choir","합창단, 성가대",3,"",""],["choose","고르다, 선택하다",1,"",""],["chop","자르다, 썰다",2,"",""],["chorus","합창, 후렴",3,"",""],["chronic","만성의",3,"",""],["church","교회",1,"",""],["cigarette","담배",2,"",""],["cinema","영화관, 영화",2,"",""],["circle","원, 동그라미",1,"",""],["circulate","순환하다, 유포하다",3,"",""],["circumstance","상황, 환경",2,"",""],["cite","인용하다",3,"",""],["citizen","시민",2,"",""],["city","도시",1,"",""],["civil","시민의, 민간의",2,"",""],["claim","주장하다, 요구하다",2,"",""],["clap","박수 치다",3,"",""],["clash","충돌, 충돌하다",3,"",""],["class","학급, 수업, 계층",1,"classic, classify",""],["clause","절, 조항",3,"",""],["clay","점토, 진흙",3,"",""],["clean","깨끗한, 청소하다",1,"",""],["clear","분명한, 맑은, 치우다",1,"clarify",""],["clerk","점원, 사무원",2,"",""],["clever","영리한",1,"",""],["click","클릭하다, 딸깍 소리",2,"",""],["client","고객, 의뢰인",2,"",""],["cliff","절벽",2,"",""],["climate","기후",2,"",""],["climb","오르다",1,"",""],["cling","달라붙다, 집착하다",3,"",""],["clinic","진료소, 병원",3,"",""],["clip","클립, 자르다",2,"",""],["clock","시계",1,"",""],["close","닫다, 가까운",1,"disclose, enclose",""],["clothes","옷",1,"",""],["cloud","구름",1,"",""],["club","동아리, 클럽",1,"communication",""],["clue","단서",2,"",""],["cluster","무리, 송이",3,"",""],["coach","코치, 지도하다",2,"",""],["coal","석탄",2,"",""],["coast","해안",2,"",""],["coat","외투, 코트",1,"",""],["code","암호, 규칙",2,"",""],["coffee","커피",1,"",""],["coin","동전",2,"",""],["coincide","동시에 일어나다, 일치하다",3,"",""],["cold","추운, 감기",1,"",""],["collaborate","협력하다",3,"",""],["collapse","붕괴하다, 무너지다",3,"",""],["collar","옷깃, 칼라",3,"",""],["colleague","동료",3,"",""],["collect","모으다, 수집하다",1,"",""],["college","대학",1,"",""],["colony","식민지, 집단",3,"",""],["color","색, 색깔",1,"","colour"],["column","기둥, 칼럼, 세로줄",3,"comprehensive",""],["combat","전투, 싸우다",3,"",""],["combine","결합하다",2,"",""],["come","오다",1,"",""],["comedy","희극, 코미디",2,"",""],["comfort","편안함, 위로하다",2,"comfortable",""],["comic","웃기는, 만화",1,"",""],["command","명령하다, 지휘",2,"",""],["comment","논평, 의견",2,"",""],["commerce","상업, 무역",2,"",""],["commit","저지르다, 전념하다",3,"commission",""],["committee","위원회",2,"",""],["commodity","상품, 일용품",3,"",""],["common","공통의, 흔한",2,"",""],["communicate","의사소통하다",2,"",""],["communist","공산주의자",3,"",""],["community","공동체, 지역사회",2,"",""],["companion","동반자, 친구",3,"",""],["company","회사, 동료",1,"",""],["compare","비교하다",2,"",""],["compatible","호환되는, 양립할 수 있는",3,"",""],["compel","강요하다",3,"",""],["compensate","보상하다",3,"",""],["compete","경쟁하다",3,"competent",""],["compile","편집하다, 모으다",3,"",""],["complain","불평하다",2,"",""],["complement","보완하다, 보충물",3,"",""],["complete","완성하다, 완전한",2,"",""],["complex","복잡한, 복합 건물",2,"complexity",""],["complicate","복잡하게 하다",2,"",""],["component","구성 요소, 부품",3,"",""],["compose","구성하다, 작곡하다",3,"",""],["compound","화합물, 합성의",3,"",""],["comprehend","이해하다",3,"",""],["comprise","구성하다, 포함하다",3,"",""],["compromise","타협하다, 타협",3,"",""],["compute","계산하다",1,"computer",""],["conceal","숨기다",3,"",""],["conceive","생각하다, 상상하다",3,"",""],["concentrate","집중하다",2,"",""],["concept","개념",2,"",""],["concern","걱정, 관심, 관련되다",2,"",""],["concert","음악회, 콘서트",2,"",""],["conclude","결론짓다, 끝내다",3,"",""],["concrete","구체적인, 콘크리트",3,"",""],["condemn","비난하다, 선고하다",3,"",""],["condition","조건, 상태",1,"",""],["conduct","수행하다, 지휘하다, 행동",3,"",""],["confer","수여하다, 협의하다",3,"",""],["confess","고백하다, 자백하다",3,"",""],["confide","털어놓다, 신뢰하다",3,"confident",""],["confine","제한하다, 가두다",3,"",""],["confirm","확인하다",2,"",""],["conflict","갈등, 충돌",2,"",""],["conform","따르다, 순응하다",3,"",""],["confront","맞서다, 직면하다",3,"",""],["confuse","혼란시키다",2,"",""],["congratulate","축하하다",1,"",""],["congress","의회, 회의",3,"",""],["connect","연결하다",2,"",""],["conscience","양심",3,"",""],["conscious","의식하는, 의식적인",2,"",""],["consent","동의, 동의하다",3,"",""],["conserve","보존하다, 아끼다",3,"",""],["consider","고려하다, 여기다",2,"",""],["consist","이루어져 있다",3,"consistent",""],["constant","끊임없는, 일정한",2,"",""],["constitute","구성하다",3,"constitution",""],["constrain","제약하다, 강요하다",3,"",""],["construct","건설하다",3,"construction",""],["consult","상담하다, 참고하다",3,"",""],["consume","소비하다",2,"consumer, consumption",""],["contact","연락, 접촉",2,"",""],["contain","포함하다",2,"",""],["contemporary","현대의, 동시대의",3,"",""],["contend","주장하다, 다투다",3,"",""],["content","내용, 만족한",2,"",""],["contest","대회, 경쟁",2,"",""],["context","맥락, 문맥",2,"",""],["continent","대륙",3,"",""],["continue","계속하다",2,"",""],["contract","계약, 수축하다",2,"",""],["contradict","반박하다, 모순되다",3,"",""],["contrary","반대의, 반대",3,"",""],["contrast","대조, 대조하다",3,"",""],["contribute","기여하다, 기부하다",2,"",""],["control","통제하다, 조절",1,"",""],["controversy","논란",3,"",""],["convene","소집하다, 모이다",3,"convenient, convention",""],["converse","대화하다, 반대",2,"conversation",""],["convert","전환하다, 개종시키다",3,"",""],["convey","전달하다, 운반하다",3,"",""],["convict","유죄를 선고하다, 죄수",3,"",""],["convince","확신시키다, 설득하다",2,"",""],["cook","요리하다, 요리사",1,"",""],["cookie","쿠키",1,"","cooky"],["cool","시원한, 멋진",1,"",""],["cooperate","협력하다",3,"",""],["coordinate","조정하다, 좌표",3,"",""],["cop","경찰관",2,"",""],["cope","대처하다",2,"",""],["copy","복사하다, 사본",2,"",""],["copyright","저작권",3,"",""],["cord","끈, 줄",3,"",""],["core","핵심, 중심",3,"",""],["corn","옥수수",3,"",""],["corner","모퉁이, 구석",1,"",""],["corporate","기업의, 법인의",3,"corporation",""],["correct","옳은, 바로잡다",2,"",""],["correspond","일치하다, 서신 왕래하다",3,"",""],["corridor","복도",3,"",""],["corrupt","부패한, 타락시키다",3,"",""],["cost","비용, 비용이 들다",1,"",""],["costume","의상, 복장",3,"",""],["cottage","오두막, 작은 시골집",2,"",""],["cotton","면, 목화",2,"",""],["cough","기침, 기침하다",2,"",""],["could","~할 수 있었다",1,"",""],["council","의회, 협의회",2,"",""],["counsel","조언하다, 상담",3,"",""],["count","세다, 중요하다",2,"discount",""],["counter","계산대, 반대의",3,"",""],["counterpart","상대, 대응물",3,"",""],["country","나라, 시골",1,"",""],["countryside","시골 지역",2,"",""],["county","군(郡), 자치주",2,"",""],["couple","한 쌍, 부부",1,"",""],["coupon","쿠폰",3,"",""],["courage","용기",3,"discourage, encourage",""],["course","과정, 강좌, 진로",1,"",""],["court","법원, 경기장",1,"",""],["cousin","사촌",1,"",""],["cover","덮다, 다루다",1,"discover",""],["cow","암소",1,"",""],["crack","금, 갈라지다",2,"",""],["craft","공예, 기술",3,"",""],["crash","충돌, 추락하다",2,"",""],["crawl","기어가다",2,"",""],["crayon","크레용",1,"",""],["craze","열광, 대유행",3,"crazy",""],["cream","크림",1,"",""],["create","창조하다, 만들다",2,"creature",""],["credible","믿을 수 있는",3,"incredible",""],["credit","신용, 학점, 공로",2,"",""],["creep","살금살금 기다",3,"",""],["crew","승무원, 선원",3,"",""],["crime","범죄",2,"criminal",""],["crisis","위기",2,"",""],["crisp","바삭바삭한",2,"",""],["criterion","기준",3,"",""],["critic","비평가",3,"criticize, criticism",""],["crop","농작물, 수확량",3,"",""],["cross","건너다, 십자가",1,"",""],["crowd","군중, 붐비다",2,"",""],["crown","왕관",2,"",""],["crucial","결정적인, 중대한",3,"",""],["cruel","잔인한",2,"",""],["cruise","순항, 유람선 여행",3,"",""],["crush","으깨다, 눌러 부수다",3,"",""],["cry","울다, 외치다",1,"",""],["crystal","수정, 결정체",3,"",""],["cultivate","경작하다, 기르다",3,"",""],["culture","문화",1,"",""],["cup","컵",1,"",""],["cure","치료하다, 치료법",2,"",""],["curious","호기심이 많은, 궁금한",2,"curiosity",""],["curl","곱슬곱슬하게 하다",2,"",""],["currency","통화, 화폐",3,"",""],["current","현재의, 흐름, 전류",2,"",""],["curriculum","교육과정",3,"",""],["curry","카레",3,"",""],["curse","저주, 욕하다",3,"",""],["curtain","커튼",1,"",""],["curve","곡선, 커브",3,"",""],["custody","보호, 양육권, 구금",3,"",""],["custom","관습, 풍습",3,"",""],["customer","고객",1,"",""],["cut","자르다",1,"",""],["cute","귀여운",2,"",""],["cycle","순환, 자전거",2,"recycle, cyclist",""],["cynical","냉소적인",3,"",""],["dairy","유제품, 낙농의",3,"",""],["damage","손상, 피해",2,"",""],["damp","축축한",3,"",""],["dance","춤, 춤추다",1,"",""],["danger","위험",1,"",""],["dare","감히 ~하다",2,"",""],["dark","어두운",1,"",""],["darling","사랑하는 사람, 여보",2,"",""],["dash","돌진하다, 질주",3,"",""],["database","데이터베이스",3,"",""],["date","날짜, 데이트",1,"",""],["datum","자료, 데이터",3,"data",""],["daughter","딸",1,"",""],["dawn","새벽",2,"",""],["day","날, 낮",1,"",""],["dead","죽은",1,"",""],["deal","거래, 다루다",2,"",""],["death","죽음",1,"",""],["debate","토론, 논쟁",2,"",""],["debt","빚, 부채",2,"",""],["decade","10년",3,"",""],["decay","부패하다, 쇠퇴",3,"",""],["decent","괜찮은, 품위 있는",3,"",""],["decide","결정하다",1,"decision",""],["deck","갑판, 카드 한 벌",2,"",""],["declare","선언하다, 신고하다",3,"",""],["decline","감소하다, 거절하다",3,"declension",""],["decorate","장식하다",2,"",""],["decrease","감소하다, 감소",3,"",""],["dedicate","바치다, 헌신하다",3,"",""],["deep","깊은",1,"",""],["defeat","패배시키다, 패배",3,"",""],["defend","방어하다",3,"defendant",""],["defense","방어, 수비",2,"","defence"],["deficiency","결핍, 부족",3,"",""],["deficit","적자, 부족액",3,"",""],["define","정의하다",2,"",""],["definite","확실한, 명확한",2,"",""],["degree","정도, 학위, (온도)도",2,"",""],["delay","지연, 미루다",2,"",""],["delegate","대표, 위임하다",3,"",""],["delete","삭제하다",3,"",""],["deliberate","고의의, 신중한",3,"",""],["delicate","섬세한, 연약한",3,"",""],["delicious","맛있는",1,"",""],["delight","기쁨, 기쁘게 하다",2,"",""],["deliver","배달하다, 전하다",2,"",""],["demand","요구, 수요",2,"",""],["democracy","민주주의",3,"",""],["democrat","민주주의자",3,"",""],["demon","악마",3,"",""],["demonstrate","증명하다, 시위하다",2,"",""],["dense","빽빽한, 밀집한",3,"",""],["dentist","치과의사",2,"",""],["deny","부인하다, 거부하다",2,"",""],["depart","출발하다, 떠나다",3,"department, departure",""],["depend","의존하다, ~에 달려 있다",2,"dependence, independent",""],["depict","묘사하다",3,"",""],["deposit","예금, 맡기다, 퇴적물",3,"",""],["depress","우울하게 하다, 침체시키다",2,"",""],["deprive","빼앗다",3,"",""],["derive","끌어내다, 유래하다",3,"",""],["descend","내려가다",3,"",""],["describe","묘사하다, 설명하다",2,"description",""],["desert","사막, 버리다",2,"",""],["deserve","~을 받을 만하다",2,"",""],["design","디자인, 설계하다",1,"",""],["designate","지정하다",3,"",""],["desire","욕구, 바라다",2,"",""],["desk","책상",1,"",""],["despair","절망",3,"",""],["desperate","필사적인, 절망적인",2,"",""],["despite","~에도 불구하고",2,"",""],["destine","운명 짓다, 예정하다",3,"destination",""],["destiny","운명",3,"",""],["destroy","파괴하다",2,"",""],["destruct","파괴하다",3,"destruction",""],["detach","분리하다, 떼다",3,"",""],["detail","세부 사항",2,"",""],["detect","감지하다, 발견하다",2,"",""],["determine","결정하다, 결심하다",2,"",""],["develop","발달시키다, 개발하다",2,"",""],["device","장치, 기기",3,"",""],["devil","악마",3,"",""],["devise","고안하다",3,"",""],["devote","바치다, 헌신하다",3,"",""],["diabetes","당뇨병",3,"",""],["dialogue","대화",1,"","dialog"],["diary","일기",2,"",""],["dictate","받아쓰게 하다, 지시하다",3,"",""],["dictionary","사전",2,"",""],["die","죽다",1,"",""],["diet","식단, 다이어트",2,"",""],["differ","다르다",3,"different",""],["difficult","어려운",1,"",""],["dig","파다",2,"",""],["dignity","존엄, 위엄",3,"",""],["dimension","차원, 크기",3,"",""],["diminish","줄어들다, 감소시키다",3,"",""],["dine","식사하다",3,"",""],["dinner","저녁 식사",1,"",""],["dip","살짝 담그다",3,"",""],["diplomat","외교관",3,"",""],["direct","직접적인, 지시하다",2,"",""],["dirt","먼지, 흙",2,"dirty",""],["disappoint","실망시키다",2,"",""],["disaster","재난, 재해",3,"",""],["disc","원반, 디스크",2,"disk",""],["discipline","규율, 훈련, 학과",2,"",""],["discourse","담론, 담화",3,"",""],["discriminate","차별하다, 구별하다",3,"",""],["discuss","토론하다, 논의하다",1,"",""],["disgust","혐오감",2,"",""],["dish","접시, 요리",2,"",""],["dismiss","해고하다, 묵살하다",3,"",""],["display","전시하다, 보여주다",2,"",""],["dispute","논쟁, 분쟁",3,"",""],["disrupt","방해하다, 지장을 주다",3,"",""],["distance","거리",2,"",""],["distinct","뚜렷한, 별개의",3,"",""],["distinguish","구별하다",3,"",""],["distort","왜곡하다",3,"",""],["distract","산만하게 하다",3,"",""],["distribute","분배하다, 배포하다",3,"",""],["district","지역, 구역",2,"",""],["disturb","방해하다",2,"",""],["dive","잠수하다, 뛰어들다",2,"",""],["diverse","다양한",3,"",""],["divide","나누다",2,"",""],["divine","신성한",3,"",""],["divorce","이혼",2,"",""],["do","하다",1,"",""],["doctor","의사, 박사",1,"",""],["document","문서, 기록하다",2,"",""],["dog","개",1,"",""],["doll","인형",1,"",""],["dolphin","돌고래",2,"",""],["domain","영역, 분야",3,"",""],["domestic","국내의, 가정의",2,"",""],["dominate","지배하다",3,"dominant",""],["donate","기부하다",2,"",""],["door","문",1,"",""],["dose","복용량",3,"",""],["dot","점",3,"",""],["double","두 배의",1,"",""],["doubt","의심, 의심하다",2,"",""],["doughnut","도넛",1,"",""],["down","아래로",1,"",""],["dozen","12개, 다스",2,"",""],["draft","초안, 징병",3,"",""],["drag","끌다",2,"",""],["drain","배수하다, 고갈시키다",3,"",""],["drama","연극, 드라마",2,"",""],["draw","그리다, 끌다",1,"drawer",""],["dread","두려워하다",3,"",""],["dream","꿈, 꿈꾸다",1,"",""],["dress","옷, 옷을 입다",1,"",""],["drill","드릴, 반복 연습",3,"",""],["drink","마시다, 음료",1,"",""],["drive","운전하다, 몰다",1,"",""],["drop","떨어뜨리다, 방울",1,"",""],["drown","익사하다",3,"",""],["drug","약, 마약",2,"",""],["drum","북, 드럼",1,"",""],["dry","마른, 말리다",1,"",""],["dual","이중의",3,"",""],["duck","오리",1,"",""],["due","~로 인한, 예정된, 만기의",2,"",""],["dull","지루한, 무딘",3,"",""],["dump","버리다",2,"",""],["during","~동안",1,"",""],["dust","먼지",2,"",""],["duty","의무, 세금",2,"",""],["dwell","살다, 거주하다",3,"",""],["dynamic","역동적인",3,"",""],["each","각각의",2,"",""],["eager","열망하는",3,"",""],["ear","귀",1,"",""],["early","이른, 일찍",1,"",""],["earn","벌다, 얻다",2,"",""],["earth","지구, 땅",1,"",""],["ease","편안함, 완화하다",2,"disease, easy",""],["east","동쪽",1,"",""],["eat","먹다",1,"",""],["economy","경제, 절약",2,"",""],["edge","가장자리, 모서리",2,"",""],["edit","편집하다",2,"",""],["educate","교육하다",2,"",""],["effect","효과, 결과, 영향",2,"effective",""],["efficient","효율적인",3,"",""],["effort","노력",2,"",""],["egg","달걀",1,"",""],["eight","8, 여덟",1,"",""],["either","둘 중 하나, ~도 또한",2,"",""],["elaborate","정교한, 자세히 설명하다",3,"",""],["elect","선출하다",2,"",""],["electric","전기의",2,"",""],["electronic","전자의",3,"",""],["elegant","우아한",3,"",""],["element","요소, 원소",2,"elementary",""],["elephant","코끼리",1,"",""],["elevate","올리다, 높이다",3,"elevator",""],["eleven","11, 열하나",1,"",""],["eliminate","제거하다",3,"",""],["elite","엘리트, 정예",3,"",""],["else","그 밖의, 다른",2,"",""],["embarrass","당황하게 하다",2,"",""],["embassy","대사관",3,"",""],["embrace","포옹하다, 받아들이다",3,"",""],["emerge","나타나다, 드러나다",3,"emergence",""],["emergency","비상사태, 응급",3,"",""],["emit","방출하다",3,"emission",""],["emotion","감정",2,"",""],["emphasis","강조",3,"",""],["emphasize","강조하다",2,"",""],["empire","제국",2,"",""],["employ","고용하다, 이용하다",2,"",""],["empty","비어 있는",2,"",""],["encounter","마주치다, 만남",3,"",""],["end","끝, 끝나다",1,"",""],["endure","견디다, 참다",3,"",""],["enemy","적",2,"",""],["energy","에너지, 기운",1,"",""],["engage","참여하다, 약혼시키다",2,"",""],["engine","엔진",2,"",""],["engineer","기술자, 엔지니어",2,"",""],["enhance","향상시키다",3,"",""],["enormous","거대한, 막대한",2,"",""],["enough","충분한",1,"",""],["enter","들어가다",1,"",""],["enterprise","기업, 사업",3,"",""],["entertain","즐겁게 하다",2,"",""],["enthusiastic","열성적인, 열렬한",3,"",""],["entire","전체의",2,"",""],["entry","입장, 출품작",3,"",""],["envelope","봉투",2,"",""],["environ","둘러싸다",3,"environment",""],["envy","부러워하다, 부러움",3,"",""],["equal","같은, 동등한",2,"",""],["equip","갖추게 하다",3,"equipment",""],["era","시대",3,"",""],["erase","지우다",3,"eraser",""],["erect","세우다, 똑바로 선",3,"",""],["err","실수하다",3,"error",""],["escape","탈출하다",2,"",""],["especial","특별한",2,"especially",""],["essay","수필, 에세이",2,"",""],["essence","본질",3,"essential",""],["establish","설립하다, 확립하다",2,"",""],["estate","사유지, 재산",3,"",""],["estimate","추정하다, 견적",2,"",""],["ethic","윤리",3,"ethical",""],["ethnic","민족의",3,"",""],["evacuate","대피시키다",3,"",""],["evaluate","평가하다",3,"",""],["even","~조차, 평평한, 짝수의",2,"",""],["evening","저녁",1,"",""],["event","사건, 행사",2,"eventually",""],["ever","언젠가, 항상",2,"",""],["every","모든",1,"",""],["evidence","증거",2,"",""],["evil","사악한, 악",2,"",""],["evitable","피할 수 있는",3,"inevitable",""],["evolution","진화",3,"",""],["evolve","진화하다, 발달하다",3,"",""],["exact","정확한",2,"",""],["exaggerate","과장하다",3,"",""],["examine","조사하다, 검사하다",2,"examination, exam",""],["example","예, 보기",1,"",""],["exceed","초과하다",3,"",""],["excel","뛰어나다",3,"excellent",""],["except","~을 제외하고",2,"",""],["excess","초과, 과잉",3,"",""],["exchange","교환하다",2,"",""],["excite","흥분시키다",2,"",""],["exclude","제외하다, 배제하다",3,"exclusive",""],["excuse","변명, 용서하다",2,"",""],["executive","경영진, 임원",3,"",""],["exercise","운동, 연습",1,"",""],["exhaust","지치게 하다, 배기가스",2,"",""],["exhibit","전시하다",3,"",""],["exist","존재하다",2,"",""],["exit","출구",2,"",""],["exotic","이국적인",3,"",""],["expand","확장하다",2,"",""],["expect","기대하다, 예상하다",2,"",""],["expense","비용, 지출",2,"expensive",""],["experience","경험",2,"",""],["experiment","실험",2,"",""],["expert","전문가",2,"",""],["expertise","전문 지식",3,"",""],["explain","설명하다",2,"",""],["explicit","명백한, 명시적인",3,"",""],["explode","폭발하다",3,"",""],["explore","탐험하다",3,"",""],["export","수출하다",3,"",""],["expose","노출시키다, 폭로하다",2,"",""],["express","표현하다, 급행의",2,"",""],["extend","연장하다, 확장하다",2,"",""],["extent","정도, 범위",3,"",""],["external","외부의",3,"",""],["extinct","멸종된",3,"",""],["extra","추가의, 여분의",2,"",""],["extract","추출하다, 발췌",3,"",""],["extraordinary","비범한, 놀라운",3,"",""],["extreme","극단적인",2,"",""],["eye","눈",1,"",""],["eyebrow","눈썹",3,"",""],["fabric","직물, 천",3,"",""],["face","얼굴, 직면하다",1,"",""],["facilitate","용이하게 하다",3,"",""],["facility","시설, 편의",3,"",""],["fact","사실",1,"factual",""],["factor","요인, 요소",2,"",""],["factory","공장",2,"",""],["faculty","능력, 교수진",3,"",""],["fade","바래다, 희미해지다",3,"",""],["fail","실패하다",1,"",""],["faint","희미한, 기절하다",2,"",""],["fair","공정한, 박람회",2,"",""],["faith","믿음, 신념",2,"",""],["fall","떨어지다, 가을",1,"",""],["false","거짓의, 틀린",3,"",""],["fame","명성",3,"famous",""],["familiar","친숙한, 익숙한",2,"",""],["family","가족",1,"",""],["fan","선풍기, 팬",1,"",""],["fancy","화려한, 공상",2,"",""],["fantastic","환상적인",2,"",""],["far","멀리, 먼",1,"",""],["fare","요금, 운임",3,"",""],["farm","농장",1,"",""],["fascinate","매혹하다",2,"",""],["fashion","유행, 패션",2,"",""],["fast","빠른, 빨리",1,"",""],["fasten","매다, 고정시키다",3,"",""],["fat","뚱뚱한, 지방",1,"",""],["fate","운명",3,"fatal",""],["father","아버지",1,"dad, daddy",""],["fault","잘못, 결점",2,"",""],["favor","호의, 부탁",2,"","favour"],["favorite","가장 좋아하는",1,"","favourite"],["fear","두려움",2,"",""],["feature","특징, 특색",2,"",""],["federal","연방의",3,"",""],["fee","요금, 수수료",2,"",""],["feed","먹이다, 먹이",2,"",""],["feel","느끼다",1,"",""],["fellow","동료, 친구",2,"",""],["female","여성, 암컷",2,"",""],["fence","울타리",2,"",""],["ferry","여객선, 나룻배",3,"",""],["fertile","비옥한, 다산의",3,"",""],["festival","축제",1,"",""],["fever","열, 열병",2,"",""],["few","거의 없는, 몇몇의",2,"",""],["fiber","섬유",3,"","fibre"],["fiction","소설, 허구",3,"",""],["field","들판, 분야",1,"",""],["fierce","사나운, 맹렬한",3,"",""],["fight","싸우다",1,"",""],["figure","수치, 인물, 모양, 생각하다",2,"",""],["file","파일, 서류철",1,"",""],["fill","채우다",1,"",""],["film","영화, 필름",1,"",""],["filter","여과기, 거르다",3,"",""],["final","마지막의",2,"",""],["finance","재정, 금융",2,"",""],["find","찾다, 발견하다",1,"",""],["fine","좋은, 벌금",1,"",""],["finger","손가락",1,"",""],["finish","끝내다",1,"",""],["finite","유한한",3,"",""],["fire","불, 해고하다",1,"",""],["firm","회사, 단단한",2,"",""],["first","첫 번째의",1,"",""],["fish","물고기",1,"",""],["fit","맞다, 건강한",2,"",""],["five","5, 다섯",1,"",""],["fix","고치다, 고정하다",1,"",""],["flag","깃발",2,"",""],["flame","불꽃",2,"",""],["flash","섬광, 번쩍이다",2,"",""],["flat","평평한, 아파트",2,"",""],["flavor","맛, 풍미",3,"","flavour"],["flaw","결점, 흠",3,"",""],["flee","달아나다",3,"",""],["flesh","살, 육체",3,"",""],["flexible","유연한",3,"",""],["flight","비행, 항공편",2,"",""],["flip","휙 뒤집다",3,"",""],["float","뜨다",2,"",""],["flock","떼, 무리",3,"",""],["flood","홍수",2,"",""],["floor","바닥, 층",1,"",""],["flourish","번창하다",3,"",""],["flow","흐르다, 흐름",2,"",""],["flower","꽃",1,"",""],["flush","붉어지다, 물을 내리다",3,"",""],["fly","날다, 파리",1,"",""],["focus","초점, 집중하다",1,"",""],["fog","안개",2,"",""],["fold","접다",2,"",""],["folk","사람들, 민속의",2,"",""],["follow","따르다, 따라가다",2,"",""],["fond","좋아하는",3,"",""],["food","음식",1,"",""],["fool","바보, 속이다",1,"",""],["foot","발",1,"",""],["football","축구, 미식축구",1,"",""],["for","~을 위해, ~동안",1,"",""],["forbid","금지하다",3,"",""],["force","힘, 강요하다",2,"enforce",""],["forecast","예보, 예측하다",3,"",""],["forehead","이마",3,"",""],["foreign","외국의",2,"",""],["forest","숲",1,"",""],["forever","영원히",2,"",""],["forget","잊다",1,"",""],["forgive","용서하다",2,"",""],["fork","포크",1,"",""],["form","형태, 형성하다, 양식",1,"formal, formation, informal",""],["format","형식, 구성",3,"",""],["former","이전의, 전자",3,"",""],["formula","공식",3,"",""],["forth","앞으로",2,"",""],["fortunate","운이 좋은",2,"",""],["fortune","운, 재산",2,"",""],["forward","앞으로",2,"",""],["foster","육성하다, 위탁 양육하다",3,"",""],["found","설립하다",2,"foundation",""],["fountain","분수",3,"",""],["four","4, 넷",1,"",""],["fox","여우",1,"",""],["fraction","부분, 분수",3,"",""],["frame","틀, 액자",2,"",""],["framework","뼈대, 체계",3,"",""],["frankly","솔직히",2,"",""],["free","자유로운, 무료의",1,"",""],["freeze","얼다",2,"",""],["frequent","빈번한",3,"",""],["fresh","신선한",1,"",""],["friend","친구",1,"friendship",""],["fright","공포, 놀람",2,"",""],["frog","개구리",2,"",""],["from","~로부터",1,"",""],["front","앞, 정면",1,"",""],["frost","서리",3,"",""],["frown","얼굴을 찡그리다",3,"",""],["fruit","과일",1,"",""],["frustrate","좌절시키다",2,"",""],["fry","튀기다",2,"",""],["fuel","연료",3,"",""],["fulfil","이행하다, 성취하다",3,"",""],["full","가득 찬",1,"",""],["fun","재미, 재미있는",1,"",""],["function","기능, 작동하다",2,"",""],["fund","기금, 자금",2,"",""],["fundamental","근본적인",3,"",""],["funeral","장례식",3,"",""],["fur","털, 모피",2,"",""],["furnish","가구를 비치하다, 제공하다",3,"",""],["furniture","가구",2,"",""],["furthermore","게다가, 더욱이",3,"",""],["fury","분노, 격분",3,"furious",""],["fuse","녹이다, 융합하다, 퓨즈",3,"",""],["future","미래",1,"",""],["gain","얻다, 이익",2,"",""],["gallery","미술관, 화랑",3,"",""],["gamble","도박하다",3,"",""],["game","게임, 경기",1,"",""],["gang","패거리, 갱",3,"",""],["gap","차이, 틈",3,"",""],["garage","차고",2,"",""],["garden","정원",1,"",""],["gas","가스, 기체",1,"",""],["gasoline","휘발유",3,"","petrol"],["gate","문, 출입구",2,"",""],["gather","모으다, 모이다",2,"",""],["gaze","응시하다",3,"",""],["gear","기어, 장비",2,"",""],["gender","성, 성별",3,"",""],["gene","유전자",3,"genetic",""],["general","일반적인, 장군",2,"",""],["generate","발생시키다, 만들어내다",3,"generation",""],["generous","관대한, 너그러운",3,"",""],["genius","천재",3,"",""],["gentle","온화한, 부드러운",2,"",""],["gentleman","신사",1,"",""],["genuine","진짜의, 진실한",3,"",""],["geography","지리학, 지리",3,"",""],["geology","지질학",3,"",""],["gesture","몸짓, 제스처",2,"",""],["get","얻다, 되다",1,"",""],["ghost","유령",2,"",""],["giant","거인, 거대한",2,"",""],["gift","선물, 재능",2,"",""],["giraffe","기린",2,"",""],["girl","소녀",1,"",""],["give","주다",1,"",""],["glad","기쁜",1,"",""],["glance","흘긋 보다",2,"",""],["glare","노려보다, 눈부신 빛",3,"",""],["glass","유리, 유리잔",1,"",""],["globe","지구, 구",3,"global",""],["glory","영광",2,"",""],["glove","장갑",2,"",""],["glow","빛나다, 불빛",3,"",""],["glue","풀, 접착제",2,"",""],["go","가다",1,"",""],["goal","목표, 골",1,"",""],["goat","염소",3,"",""],["god","신",1,"",""],["gold","금",1,"",""],["golf","골프",2,"",""],["good","좋은",1,"goods",""],["goodbye","작별 인사, 안녕",1,"bye",""],["gorgeous","아주 멋진, 화려한",2,"",""],["govern","통치하다, 지배하다",2,"government",""],["grab","움켜잡다",2,"",""],["grace","우아함, 은총",2,"",""],["grade","성적, 학년, 등급",2,"gradual",""],["graduate","졸업하다, 졸업생",3,"",""],["grain","곡물, 낟알",3,"",""],["grand","웅장한, 원대한",2,"",""],["grandfather","할아버지",1,"",""],["grant","허락하다, 보조금",2,"",""],["grape","포도",1,"",""],["graph","그래프",2,"graphic",""],["grasp","꽉 잡다, 이해하다",3,"",""],["grass","풀, 잔디",1,"",""],["grateful","감사하는",3,"",""],["grave","무덤, 심각한",3,"",""],["gray","회색의",1,"","grey"],["great","위대한, 큰",1,"",""],["greed","탐욕",3,"",""],["green","초록색의",1,"",""],["greet","인사하다",2,"",""],["grief","슬픔, 비탄",3,"",""],["grip","꽉 쥐다",3,"",""],["grocery","식료품점",2,"",""],["gross","총계의, 역겨운",3,"",""],["ground","땅, 근거",1,"",""],["group","집단, 그룹",1,"",""],["grow","자라다, 기르다",1,"",""],["guarantee","보장하다, 보증",2,"",""],["guard","경비원, 지키다",2,"",""],["guardian","보호자, 수호자",3,"",""],["guess","추측하다",1,"",""],["guest","손님",2,"",""],["guide","안내하다, 안내자",2,"",""],["guideline","지침",3,"",""],["guilt","죄책감, 유죄",2,"guilty",""],["guitar","기타",1,"",""],["gulf","만(灣), 격차",3,"",""],["gum","껌, 잇몸",1,"",""],["gun","총",2,"",""],["guy","남자, 녀석",1,"",""],["gymnasium","체육관",3,"","gym"],["habit","습관",1,"",""],["habitat","서식지",3,"",""],["hair","머리카락",1,"",""],["half","절반",2,"",""],["hall","홀, 복도",2,"",""],["halt","멈추다, 정지",3,"",""],["hamburger","햄버거",1,"",""],["hammer","망치",3,"",""],["hand","손, 건네주다",1,"",""],["handicap","장애, 불리한 조건",3,"",""],["handle","다루다, 손잡이",2,"",""],["handsome","잘생긴",2,"",""],["hang","걸다, 매달다",1,"",""],["happen","일어나다, 발생하다",2,"",""],["happy","행복한",1,"",""],["harbor","항구",3,"","harbour"],["hard","단단한, 어려운, 열심히",1,"hardly",""],["harm","해, 해치다",2,"",""],["harmony","조화",3,"harmonious",""],["harsh","가혹한, 거친",3,"",""],["harvest","수확, 수확하다",3,"",""],["hat","모자",1,"",""],["hate","싫어하다, 미워하다",1,"",""],["haunt","(유령이) 출몰하다, 괴롭히다",3,"",""],["have","가지다, 먹다",1,"",""],["hazard","위험",3,"",""],["he","그, 그는",1,"",""],["head","머리, 향하다",1,"",""],["headquarters","본부, 본사",3,"",""],["heal","치유하다",3,"",""],["health","건강",2,"healthy",""],["hear","듣다",2,"",""],["heart","심장, 마음",1,"",""],["heat","열, 가열하다",1,"",""],["heaven","천국, 하늘",2,"",""],["heavy","무거운",1,"",""],["heel","발꿈치, 굽",3,"",""],["height","높이, 키",2,"",""],["heir","상속인, 후계자",3,"",""],["helicopter","헬리콥터",2,"",""],["hell","지옥",2,"",""],["hello","안녕하세요",1,"","hey / hi"],["helmet","헬멧",1,"",""],["help","돕다, 도움",1,"",""],["hence","그러므로",3,"",""],["here","여기에",1,"",""],["heritage","유산",3,"",""],["hero","영웅",1,"",""],["hesitate","망설이다",2,"",""],["hide","숨다, 숨기다",2,"",""],["hierarchy","계층, 위계",3,"",""],["high","높은",1,"",""],["highlight","강조하다, 하이라이트",3,"",""],["highway","고속도로",2,"",""],["hike","도보 여행하다",1,"",""],["hill","언덕",1,"",""],["hint","힌트, 암시",2,"",""],["hire","고용하다",2,"",""],["history","역사",1,"",""],["hit","치다, 때리다",1,"",""],["hobby","취미",1,"",""],["hold","잡다, 개최하다",1,"",""],["hole","구멍",2,"",""],["holiday","휴일, 방학",1,"",""],["holy","신성한",3,"",""],["home","집, 가정",1,"",""],["homework","숙제",1,"",""],["honest","정직한",1,"",""],["honey","꿀",2,"",""],["honor","명예, 존경하다",2,"","honour"],["hook","갈고리",3,"",""],["hope","희망, 바라다",1,"",""],["horizon","수평선, 지평선",3,"",""],["horror","공포",3,"",""],["horse","말",1,"",""],["hospital","병원",1,"",""],["host","주인, 주최하다",3,"",""],["hostile","적대적인",3,"",""],["hot","뜨거운, 더운",1,"",""],["hotel","호텔",2,"",""],["hour","시간",1,"",""],["house","집",1,"",""],["household","가정, 가구",3,"",""],["how","어떻게",1,"",""],["however","그러나, 아무리 ~해도",1,"",""],["hug","껴안다",2,"",""],["huge","거대한",2,"",""],["human","인간, 인간의",1,"",""],["humor","유머",2,"","humour"],["hundred","100, 백",1,"",""],["hunger","배고픔, 굶주림",2,"hungry",""],["hunt","사냥하다",1,"",""],["hurry","서두르다",1,"",""],["hurt","다치게 하다, 아프다",2,"",""],["husband","남편",1,"",""],["hut","오두막",3,"",""],["hypothesis","가설",3,"",""],["I","나, 나는",1,"",""],["ice","얼음",1,"",""],["idea","생각, 아이디어",1,"",""],["ideal","이상적인, 이상",3,"",""],["identical","동일한",3,"",""],["identity","정체성, 신원",2,"identify",""],["ideology","이념",3,"",""],["if","만약 ~라면",1,"",""],["ignore","무시하다",2,"",""],["ill","아픈, 병든",2,"",""],["illude","속이다, 착각하게 하다",3,"illusion",""],["illustrate","설명하다, 삽화를 넣다",2,"",""],["image","이미지, 영상",1,"",""],["imagine","상상하다",2,"",""],["imitate","모방하다",3,"",""],["immediate","즉각적인",2,"",""],["immense","거대한, 막대한",3,"",""],["immigrate","이주해 오다",3,"",""],["immune","면역의",3,"",""],["impact","영향, 충격",3,"",""],["imperial","제국의",3,"",""],["implement","실행하다, 도구",3,"",""],["imply","암시하다",3,"",""],["import","수입하다, 수입",3,"importance, important",""],["impose","부과하다, 강요하다",3,"",""],["impress","감동시키다, 인상을 주다",2,"",""],["improve","개선하다, 향상시키다",2,"",""],["in","~안에",1,"",""],["incentive","동기, 장려책",3,"",""],["incident","사건",3,"",""],["incline","기울다, ~하는 경향이 있다",3,"",""],["include","포함하다",2,"",""],["income","소득, 수입",2,"",""],["incorporate","포함하다, 통합하다",3,"",""],["increase","증가하다, 증가",2,"",""],["indeed","정말로, 실로",2,"",""],["index","색인, 지수",3,"",""],["indicate","나타내다, 가리키다",2,"",""],["individual","개인, 개인의",2,"",""],["induce","유도하다, 설득하다",3,"",""],["industry","산업, 근면",2,"",""],["infant","유아",3,"",""],["infect","감염시키다",3,"",""],["infer","추론하다",3,"inference",""],["inflate","부풀리다",3,"",""],["influence","영향, 영향을 미치다",2,"",""],["inform","알리다",2,"",""],["ingredient","재료, 성분",3,"",""],["inhabit","살다, 거주하다",3,"",""],["inherent","고유의, 내재된",3,"",""],["inhibit","억제하다",3,"",""],["initial","처음의, 머리글자",3,"",""],["inject","주사하다, 주입하다",3,"",""],["injure","다치게 하다",2,"",""],["inn","여관",3,"",""],["innocent","무죄의, 순진한",2,"",""],["innovate","혁신하다",3,"",""],["input","입력, 투입",3,"",""],["inquire","묻다, 조사하다",3,"","enquire"],["insect","곤충",3,"",""],["insert","삽입하다",3,"",""],["inside","안쪽에",1,"",""],["insight","통찰력",3,"",""],["insist","주장하다",2,"",""],["inspect","검사하다",2,"",""],["inspire","영감을 주다",3,"",""],["install","설치하다",3,"",""],["instance","예, 사례",2,"",""],["instant","즉각적인, 순간",2,"",""],["instead","대신에",2,"",""],["instinct","본능",3,"",""],["institute","기관, 협회",3,"institution",""],["instruct","가르치다, 지시하다",2,"",""],["instrument","도구, 악기",2,"",""],["insult","모욕하다",3,"",""],["insure","보험에 들다, 보장하다",2,"insurance",""],["integrate","통합하다",3,"",""],["intellect","지성, 지능",3,"intellectual",""],["intelligent","지적인, 총명한",3,"",""],["intend","의도하다",2,"",""],["intense","강렬한, 극심한",2,"",""],["intent","의도, 열중한",2,"intention",""],["interest","관심, 흥미, 이자",2,"",""],["interfere","간섭하다, 방해하다",3,"",""],["interior","내부, 실내의",3,"",""],["intermediate","중간의, 중급의",3,"",""],["internal","내부의",2,"",""],["internet","인터넷",1,"",""],["interpret","해석하다, 통역하다",3,"",""],["interrupt","방해하다, 가로막다",2,"",""],["interval","간격",3,"",""],["intervene","개입하다",3,"",""],["intimate","친밀한",3,"",""],["into","~안으로",1,"",""],["intrigue","흥미를 불러일으키다, 음모",3,"",""],["introduce","소개하다, 도입하다",1,"",""],["invade","침략하다",3,"",""],["invent","발명하다",2,"inventor",""],["invest","투자하다",2,"",""],["investigate","조사하다",2,"",""],["invite","초대하다",1,"",""],["involve","포함하다, 관련시키다",2,"",""],["iron","철, 다리미",2,"",""],["irony","역설, 반어",3,"",""],["irritate","짜증나게 하다",3,"",""],["island","섬",2,"",""],["isolate","고립시키다",3,"",""],["issue","쟁점, 발행하다",1,"",""],["it","그것",1,"",""],["item","항목, 물품",2,"",""],["jacket","재킷",1,"",""],["jail","감옥",3,"",""],["jam","잼, 혼잡",1,"",""],["jar","병, 단지",3,"",""],["jaw","턱",2,"",""],["jeans","청바지",2,"",""],["job","직업, 일",1,"",""],["jog","조깅하다",3,"",""],["join","가입하다, 합류하다",1,"",""],["joint","관절, 공동의",3,"",""],["joke","농담",2,"",""],["journal","일지, 학술지",3,"",""],["journey","여행, 여정",2,"",""],["joy","기쁨",2,"enjoy",""],["judge","판사, 판단하다",2,"",""],["juice","주스",1,"",""],["jump","뛰다, 점프하다",1,"",""],["junior","후배, 하급의",2,"",""],["jury","배심원단",3,"",""],["just","단지, 막, 공정한",1,"",""],["justice","정의, 공정",2,"",""],["keen","열망하는, 예리한",3,"",""],["keep","유지하다, 계속하다",1,"",""],["key","열쇠, 핵심의",1,"",""],["kick","차다",1,"",""],["kid","아이, 농담하다",1,"",""],["kill","죽이다",1,"",""],["kind","친절한, 종류",1,"",""],["king","왕",1,"",""],["kiss","입맞춤하다",1,"",""],["kit","도구 세트",3,"",""],["kitchen","부엌",1,"",""],["knee","무릎",2,"",""],["knife","칼",1,"",""],["knight","기사",3,"",""],["knock","두드리다",2,"",""],["knot","매듭",3,"",""],["know","알다",1,"",""],["knowledge","지식",2,"",""],["label","라벨, 상표",2,"",""],["labor","노동",2,"","labour"],["laboratory","실험실",2,"","lab"],["lack","부족, 결핍",2,"",""],["ladder","사다리",3,"",""],["lady","숙녀",1,"",""],["lake","호수",1,"",""],["lamb","어린 양",2,"",""],["lamp","램프, 등",2,"",""],["land","땅, 착륙하다",1,"",""],["landscape","풍경",3,"",""],["lane","좁은 길, 차선",2,"",""],["language","언어",2,"",""],["lap","무릎, 한 바퀴",3,"",""],["large","큰",1,"",""],["laser","레이저",1,"",""],["last","마지막의, 지속되다",1,"",""],["late","늦은",1,"",""],["latter","후자의",3,"",""],["laugh","웃다",2,"",""],["launch","발사하다, 출시하다",3,"",""],["laundry","세탁, 세탁물",3,"",""],["law","법",2,"",""],["lawn","잔디밭",2,"",""],["lawyer","변호사",2,"",""],["lay","놓다, 낳다",2,"layer",""],["lazy","게으른",1,"",""],["lead","이끌다, 납",2,"",""],["leaf","나뭇잎",2,"",""],["league","리그, 연맹",2,"",""],["leak","새다, 누출",3,"",""],["lean","기대다, 마른",2,"",""],["leap","뛰다, 도약",2,"",""],["learn","배우다",1,"",""],["lease","임대하다, 임대차 계약",3,"",""],["leather","가죽",3,"",""],["leave","떠나다, 남기다",2,"",""],["lecture","강의",3,"",""],["left","왼쪽의, 남겨진",1,"",""],["leg","다리",1,"",""],["legal","법률의, 합법적인",2,"",""],["legend","전설",3,"",""],["legislate","법률을 제정하다",3,"",""],["legitimate","합법적인, 정당한",3,"",""],["leisure","여가",3,"",""],["lemon","레몬",2,"",""],["lend","빌려주다",2,"",""],["lesson","교훈, 수업",1,"",""],["let","~하게 하다",2,"",""],["letter","편지, 글자",1,"literal",""],["level","수준, 단계",2,"",""],["liberal","자유주의의, 진보적인",3,"",""],["liberty","자유",3,"",""],["library","도서관",1,"",""],["license","면허, 허가",2,"","licence"],["lid","뚜껑",2,"",""],["lie","눕다, 거짓말하다",1,"",""],["life","삶, 생명",1,"",""],["lift","들어 올리다",2,"",""],["light","빛, 가벼운",1,"",""],["like","좋아하다, ~처럼",1,"likely",""],["likewise","마찬가지로",3,"",""],["limit","제한, 한계",2,"",""],["line","선, 줄",1,"",""],["linguistic","언어의, 언어학의",3,"",""],["link","연결, 관련",2,"",""],["lion","사자",1,"",""],["lip","입술",1,"",""],["liquid","액체",3,"",""],["list","목록",2,"",""],["listen","듣다",1,"",""],["literature","문학",3,"",""],["little","작은, 조금",1,"",""],["live","살다, 살아 있는",1,"",""],["livingroom","거실",2,"",""],["load","짐, 싣다",2,"",""],["loan","대출",2,"",""],["local","지역의, 현지의",2,"",""],["locate","위치시키다, 찾아내다",2,"",""],["lock","잠그다, 자물쇠",2,"",""],["log","통나무, 기록",2,"",""],["logic","논리",3,"",""],["lone","혼자의, 외로운",3,"",""],["long","긴, 갈망하다",1,"",""],["look","보다",1,"",""],["loose","느슨한, 헐거운",2,"",""],["lose","잃다, 지다",2,"",""],["loss","손실, 상실",2,"",""],["lot","많음, 부지",2,"",""],["loud","시끄러운",2,"",""],["love","사랑하다",1,"",""],["low","낮은",1,"",""],["loyal","충성스러운",3,"",""],["luck","운",1,"",""],["lump","덩어리, 혹",3,"",""],["lunch","점심",1,"",""],["luxury","사치, 사치품",3,"",""],["machine","기계",2,"",""],["mad","미친, 화가 난",1,"",""],["magazine","잡지",2,"",""],["magic","마법",2,"",""],["magnet","자석",3,"",""],["magnificent","웅장한, 훌륭한",3,"",""],["mail","우편",1,"",""],["main","주요한",2,"",""],["maintain","유지하다, 주장하다",2,"",""],["major","주요한, 전공",2,"majority",""],["make","만들다",1,"",""],["male","남성, 수컷",2,"",""],["man","남자, 사람",1,"",""],["manage","관리하다, 간신히 해내다",2,"",""],["manifest","명백한, 나타내다",3,"",""],["manipulate","조작하다",3,"",""],["manner","방식, 태도, 예절",2,"",""],["manufacture","제조하다",2,"",""],["many","많은",1,"",""],["map","지도",1,"",""],["marathon","마라톤",1,"",""],["margin","여백, 차이, 이윤",3,"",""],["marine","바다의, 해양의",3,"",""],["mark","표시, 점수",2,"",""],["market","시장",1,"",""],["marry","결혼하다",1,"",""],["marvel","경이, 경탄하다",2,"",""],["mask","가면, 마스크",2,"",""],["mass","덩어리, 대중, 질량",2,"",""],["master","주인, 숙달하다",2,"",""],["match","경기, 성냥, 어울리다",2,"",""],["mate","친구, 짝",2,"",""],["math","수학",1,"",""],["mathematics","수학",1,"","maths / "],["matter","문제, 물질, 중요하다",2,"material",""],["mature","성숙한",3,"",""],["maximum","최대, 최대의",2,"",""],["may","~일지도 모른다, ~해도 된다",1,"",""],["maybe","아마도",2,"",""],["mayor","시장(市長)",3,"",""],["meal","식사",2,"",""],["mean","의미하다, 비열한",2,"",""],["meanwhile","그동안에",3,"",""],["measure","측정하다, 조치",2,"",""],["meat","고기",1,"",""],["mechanic","정비공",3,"",""],["mechanism","기계 장치, 메커니즘",3,"",""],["medal","메달",1,"",""],["mediate","중재하다",3,"",""],["medical","의학의",2,"",""],["medicine","약, 의학",2,"",""],["medieval","중세의",3,"",""],["medium","매체, 중간의",3,"media",""],["meet","만나다",1,"",""],["melon","멜론",2,"",""],["melt","녹다",2,"",""],["member","구성원, 회원",1,"membership",""],["memory","기억",1,"",""],["mental","정신의",2,"",""],["mention","언급하다",2,"",""],["menu","메뉴",2,"",""],["merchant","상인",3,"",""],["mere","단지 ~에 불과한",3,"",""],["merge","합병하다",3,"",""],["merit","장점, 가치",3,"",""],["mess","엉망, 혼란",2,"",""],["message","메시지",2,"",""],["metal","금속",2,"",""],["method","방법",2,"",""],["metropolitan","대도시의",3,"",""],["microphone","마이크",3,"",""],["microwave","전자레인지",2,"",""],["middle","중간의, 한가운데",1,"",""],["might","~일지도 모른다, 힘",1,"",""],["migrate","이주하다",3,"migrant",""],["mild","온화한, 순한",3,"",""],["military","군대의",2,"",""],["milk","우유",1,"",""],["mill","방앗간, 공장",2,"",""],["million","100만",3,"",""],["mind","마음, 꺼리다",1,"",""],["mine","나의 것, 광산",3,"miner",""],["mineral","광물",3,"",""],["minimal","최소의",3,"",""],["minimum","최소, 최저",3,"",""],["ministry","(정부의) 부처",3,"",""],["minor","작은, 미성년자",2,"",""],["minute","분, 극히 작은",2,"",""],["miracle","기적",3,"",""],["mirror","거울",2,"",""],["miss","놓치다, 그리워하다",1,"",""],["missile","미사일",3,"",""],["mission","임무",2,"",""],["mix","섞다",2,"",""],["mobile","이동하는, 휴대전화",3,"",""],["mock","조롱하다, 모의의",3,"",""],["mode","방식, 모드",3,"",""],["model","모형, 모델",1,"",""],["moderate","적당한, 온건한",3,"",""],["modern","현대의",2,"",""],["modest","겸손한, 적당한",3,"",""],["modify","수정하다",3,"",""],["moist","촉촉한",3,"moisture",""],["molecule","분자",3,"",""],["moment","순간",2,"",""],["money","돈",1,"",""],["monitor","감시하다, 화면",2,"",""],["monkey","원숭이",1,"",""],["monster","괴물",3,"",""],["month","달, 월",1,"",""],["monument","기념비",3,"",""],["mood","기분, 분위기",2,"",""],["moon","달",1,"half­moon",""],["moral","도덕적인, 교훈",2,"",""],["moreover","게다가",2,"",""],["morning","아침",1,"",""],["mortal","죽을 운명의, 치명적인",3,"",""],["mother","어머니",1,"mom, mommy",""],["motion","움직임, 동작",2,"",""],["motive","동기",3,"",""],["motor","모터",2,"",""],["mount","오르다, 산",2,"",""],["mountain","산",1,"",""],["mouse","쥐, 마우스",1,"",""],["mouth","입",1,"",""],["move","움직이다, 이사하다",1,"",""],["movie","영화",1,"",""],["much","많은, 매우",1,"",""],["mud","진흙",2,"",""],["multiple","다수의, 다양한",3,"",""],["murder","살인",3,"",""],["muscle","근육",2,"",""],["museum","박물관",2,"",""],["mushroom","버섯",2,"",""],["music","음악",1,"",""],["must","~해야 한다",1,"",""],["mutual","상호의",3,"",""],["mystery","신비, 미스터리",2,"",""],["myth","신화",3,"",""],["nail","손톱, 못",2,"",""],["naive","순진한",3,"",""],["naked","벌거벗은",3,"",""],["name","이름",1,"",""],["narrate","이야기하다, 서술하다",3,"",""],["narrow","좁은",2,"",""],["nasty","불쾌한, 고약한",3,"",""],["nation","국가, 국민",1,"international",""],["native","원주민의, 타고난",2,"",""],["nature","자연, 본성",1,"",""],["navy","해군",2,"",""],["near","가까운",1,"",""],["neat","깔끔한",2,"",""],["necessary","필요한",2,"",""],["neck","목",1,"",""],["need","필요로 하다",1,"",""],["needle","바늘",3,"",""],["negate","부정하다, 무효화하다",3,"negative",""],["neglect","무시하다, 방치하다",3,"",""],["negotiate","협상하다",3,"",""],["neighbor","이웃",2,"","neighbour"],["neither","어느 것도 ~아니다",2,"",""],["nephew","조카(남자)",3,"",""],["nerve","신경, 용기",2,"nervous",""],["nest","둥지",2,"",""],["net","그물, 순(純)",2,"",""],["network","네트워크, 망",3,"",""],["neutral","중립의",3,"",""],["never","결코 ~않다",1,"",""],["nevertheless","그럼에도 불구하고",3,"",""],["new","새로운",1,"",""],["news","뉴스, 소식",1,"",""],["newspaper","신문",1,"",""],["next","다음의",1,"",""],["nice","좋은, 친절한",1,"",""],["night","밤",1,"",""],["nightmare","악몽",3,"",""],["nine","9, 아홉",1,"",""],["no","아니, 없는",1,"","nope / nay"],["noble","고귀한, 귀족",3,"",""],["nod","고개를 끄덕이다",3,"",""],["noise","소음",2,"",""],["nominate","지명하다, 추천하다",3,"",""],["none","아무도 ~않다",2,"",""],["nonetheless","그럼에도 불구하고",3,"",""],["noon","정오",2,"",""],["nor","~도 또한 아니다",2,"",""],["norm","규범, 표준",3,"normal",""],["north","북쪽",1,"",""],["nose","코",1,"",""],["not","~아니다",1,"",""],["note","메모, 주목하다",1,"notion",""],["notebook","공책",1,"",""],["nothing","아무것도 ~아님",1,"",""],["notice","알아차리다, 공지",2,"",""],["novel","소설, 새로운",3,"",""],["now","지금",1,"",""],["nowadays","요즘",2,"",""],["nowhere","아무 데도 ~않다",2,"",""],["nuclear","핵의",3,"",""],["number","수, 번호",1,"",""],["numerous","수많은",3,"",""],["nurse","간호사",1,"",""],["nut","견과",2,"",""],["oak","참나무",2,"",""],["obey","복종하다",3,"",""],["object","물체, 목적, 반대하다",2,"objective",""],["oblige","의무를 지우다",3,"",""],["observe","관찰하다, 준수하다",2,"",""],["obsess","사로잡다, 집착하게 하다",3,"",""],["obtain","얻다",3,"",""],["obvious","명백한",2,"",""],["occasion","경우, 행사",2,"",""],["occupy","차지하다, 점령하다",3,"occupation",""],["occur","일어나다, 발생하다",2,"occurrence",""],["ocean","대양, 바다",2,"",""],["odd","이상한, 홀수의",2,"",""],["of","~의",1,"",""],["off","떨어져, 꺼져",1,"",""],["offend","기분 상하게 하다",3,"",""],["offer","제공하다, 제안",2,"",""],["office","사무실",1,"official",""],["officer","장교, 경찰관, 공무원",2,"",""],["often","자주, 종종",1,"",""],["oil","기름, 석유",1,"",""],["okay","좋아, 괜찮은",1,"","okey / OK"],["old","늙은, 오래된",1,"",""],["on","~위에",1,"",""],["once","한 번, 일단 ~하면",2,"",""],["one","1, 하나",1,"",""],["only","오직, 유일한",1,"",""],["open","열다, 열린",1,"",""],["opera","오페라",2,"",""],["operate","작동하다, 수술하다",2,"",""],["opinion","의견",2,"",""],["opportune","시기적절한",3,"opportunity",""],["oppose","반대하다",2,"",""],["opt","선택하다",3,"option",""],["optimist","낙관주의자",3,"",""],["or","또는",1,"",""],["oral","구두의, 입의",3,"",""],["orange","오렌지, 주황색",1,"",""],["orbit","궤도",3,"",""],["orchestra","오케스트라",3,"",""],["order","순서, 명령, 주문하다",2,"disorder",""],["ordinary","평범한, 보통의",2,"",""],["organ","기관(器官), 오르간",3,"organic, organize",""],["orient","동양, 방향을 맞추다",3,"orientation",""],["origin","기원, 출신",3,"original",""],["other","다른",2,"",""],["otherwise","그렇지 않으면",2,"",""],["ought","~해야 한다",2,"",""],["out","밖으로",1,"",""],["outcome","결과",3,"",""],["outline","개요, 윤곽",3,"",""],["output","산출량, 출력",3,"",""],["outrage","격분, 분노",3,"",""],["outstanding","뛰어난, 미해결의",3,"",""],["oven","오븐",2,"",""],["over","~위에, 끝난",1,"",""],["overall","전반적인",2,"",""],["overcome","극복하다",3,"",""],["overhead","머리 위에, 간접비",3,"",""],["overlap","겹치다",3,"",""],["overlook","간과하다, 내려다보다",3,"",""],["overnight","밤새, 하룻밤 사이에",3,"",""],["oversea","해외의",3,"","overseas"],["overwhelm","압도하다",3,"",""],["owe","빚지다, 덕분이다",3,"",""],["own","자신의, 소유하다",2,"",""],["pace","속도",3,"",""],["pack","싸다, 꾸러미",2,"",""],["pad","패드, 덧대는 것",3,"",""],["page","페이지, 쪽",1,"",""],["pain","고통",2,"",""],["paint","페인트, 그리다",1,"",""],["pair","한 쌍",2,"",""],["palace","궁전",2,"",""],["pale","창백한",3,"",""],["palm","손바닥, 야자나무",3,"",""],["pan","냄비, 팬",2,"",""],["panel","패널, 위원단",3,"",""],["panic","공황, 당황하다",2,"",""],["pants","바지",1,"",""],["paper","종이, 논문",1,"",""],["parade","퍼레이드, 행진",2,"",""],["paragraph","단락, 문단",2,"",""],["parallel","평행한, 유사한",3,"",""],["pardon","용서하다, 사면",2,"",""],["parent","부모",1,"",""],["park","공원, 주차하다",1,"",""],["parliament","의회, 국회",3,"",""],["part","부분, 역할",1,"",""],["participate","참가하다",3,"",""],["particle","입자",3,"",""],["particular","특정한, 까다로운",2,"particularly",""],["partner","동반자, 협력자",1,"",""],["party","파티, 정당",1,"",""],["pass","지나가다, 통과하다",1,"",""],["passage","통로, 구절",3,"",""],["passenger","승객",3,"",""],["passion","열정",3,"",""],["passport","여권",3,"",""],["past","과거, 지나서",2,"",""],["pat","토닥이다",3,"",""],["patch","헝겊 조각, 부분",3,"",""],["patent","특허",3,"",""],["path","길, 경로",2,"",""],["patient","환자, 참을성 있는",2,"",""],["pattern","양식, 무늬",2,"",""],["pause","잠시 멈추다",2,"",""],["pave","(길을) 포장하다",3,"",""],["pay","지불하다",1,"",""],["peace","평화",2,"peaceful",""],["peak","정상, 절정",3,"",""],["pear","배(과일)",2,"",""],["peasant","농부, 소작농",3,"",""],["peel","껍질, 껍질을 벗기다",3,"",""],["peer","또래, 동료",3,"",""],["pen","펜",1,"",""],["penalty","처벌, 벌금",3,"",""],["pencil","연필",1,"",""],["people","사람들",1,"",""],["pepper","후추, 고추",2,"",""],["per","~당, ~마다",2,"",""],["perceive","인식하다, 지각하다",3,"perception",""],["perfect","완벽한",2,"",""],["perform","수행하다, 공연하다",2,"",""],["perhaps","아마도",2,"",""],["period","기간, 시대",2,"",""],["permanent","영구적인",3,"",""],["permit","허락하다",3,"",""],["persist","지속하다, 고집하다",3,"",""],["person","사람",2,"personality",""],["perspective","관점, 시각",3,"",""],["persuade","설득하다",3,"",""],["pet","애완동물",2,"",""],["phase","단계, 국면",3,"",""],["phenomenon","현상",3,"",""],["philosophy","철학",3,"",""],["photograph","사진",2,"","photo"],["phrase","구, 구절",3,"",""],["physical","신체의, 물리적인",2,"",""],["physics","물리학",3,"",""],["piano","피아노",1,"",""],["pick","고르다, 줍다",1,"",""],["picnic","소풍",2,"",""],["picture","그림, 사진",1,"",""],["pie","파이",2,"",""],["piece","조각",2,"",""],["pig","돼지",1,"",""],["pile","더미, 쌓다",2,"",""],["pill","알약",3,"",""],["pilot","조종사",1,"",""],["pin","핀, 고정하다",2,"",""],["pinch","꼬집다",3,"",""],["pine","소나무",2,"",""],["pink","분홍색의",1,"",""],["pioneer","개척자",3,"",""],["pipe","관, 파이프",2,"",""],["pitch","던지다, 음의 높이",2,"",""],["pity","동정, 유감",2,"",""],["pizza","피자",1,"",""],["place","장소, 놓다",1,"displace",""],["plain","평범한, 명백한, 평원",2,"",""],["plan","계획",1,"",""],["plane","비행기, 평면",2,"",""],["planet","행성",2,"",""],["plant","식물, 심다, 공장",2,"",""],["plastic","플라스틱",1,"",""],["plate","접시",2,"",""],["platform","승강장, 연단",3,"",""],["play","놀다, 연주하다, 연극",1,"",""],["please","기쁘게 하다, 제발",1,"pleasant, pleasure",""],["plenty","풍부함, 많음",2,"",""],["plot","줄거리, 음모",3,"",""],["plus","더하기, ~에 더하여",2,"",""],["pocket","주머니",2,"",""],["poem","시",2,"",""],["poet","시인",2,"",""],["point","요점, 점, 가리키다",1,"",""],["poison","독",2,"",""],["pole","막대기, 극",2,"polar",""],["police","경찰",1,"",""],["policy","정책",2,"",""],["polish","닦다, 다듬다",3,"",""],["polite","공손한, 예의 바른",2,"",""],["politics","정치",2,"",""],["poll","여론조사, 투표",3,"",""],["pollute","오염시키다",2,"",""],["pond","연못",3,"",""],["pool","수영장, 웅덩이",2,"",""],["poor","가난한, 서투른",1,"",""],["pop","대중음악, 펑 터지다",2,"",""],["popular","인기 있는",2,"",""],["populate","거주하다, 살다",3,"population",""],["pork","돼지고기",2,"",""],["port","항구",2,"",""],["portion","부분, 몫",3,"",""],["portrait","초상화",3,"",""],["pose","자세, (문제를) 제기하다",3,"dispose",""],["posit","가정하다",3,"position, positive",""],["possess","소유하다",2,"",""],["possible","가능한",2,"",""],["post","우편, 게시하다, 직위",2,"poster",""],["pot","냄비, 화분",2,"",""],["potato","감자",1,"",""],["potential","잠재적인, 잠재력",2,"",""],["pour","붓다, 쏟다",2,"",""],["powder","가루",2,"",""],["power","힘, 권력, 전력",1,"",""],["practical","실용적인",2,"",""],["practice","연습, 실천",2,"","practise"],["praise","칭찬하다",3,"",""],["pray","기도하다",2,"",""],["preach","설교하다",3,"",""],["precede","앞서다",3,"unprecedented",""],["precise","정확한",3,"",""],["predator","포식자",3,"",""],["predict","예측하다",3,"",""],["prefer","더 좋아하다",2,"",""],["pregnant","임신한",2,"",""],["prejudice","편견",3,"",""],["premium","할증금, 고급의",3,"",""],["prepare","준비하다",2,"",""],["prescribe","처방하다, 규정하다",3,"",""],["presence","존재, 출석",2,"",""],["present","현재의, 선물, 제시하다",1,"",""],["preserve","보존하다",3,"",""],["preside","의장을 맡다, 주재하다",3,"president, programmatic",""],["press","누르다, 언론",2,"",""],["presume","추정하다",3,"",""],["pretend","~인 척하다",2,"",""],["pretty","예쁜, 꽤",1,"",""],["prevail","우세하다, 널리 퍼지다",3,"",""],["prevent","막다, 예방하다",2,"",""],["previous","이전의",2,"",""],["prey","먹이",3,"",""],["price","가격",2,"pronunciation",""],["pride","자부심",2,"",""],["priest","성직자, 신부",3,"",""],["prime","주요한, 최고의",2,"primary",""],["primitive","원시의",3,"",""],["prince","왕자",1,"",""],["principal","주요한, 교장",3,"",""],["principle","원리, 원칙",2,"",""],["print","인쇄하다",1,"",""],["prior","이전의, 우선하는",3,"",""],["prison","감옥",2,"",""],["privacy","사생활",2,"",""],["private","사적인, 개인의",2,"",""],["privilege","특권",3,"",""],["prize","상",2,"",""],["probable","있음직한, 개연성 있는",2,"probably",""],["problem","문제",1,"",""],["proceed","진행하다, 나아가다",2,"procedure",""],["process","과정, 처리하다",2,"",""],["produce","생산하다",2,"",""],["profession","직업, 전문직",2,"",""],["professor","교수",3,"",""],["profile","프로필, 윤곽",3,"",""],["profit","이익, 이윤",2,"",""],["profound","깊은, 심오한",3,"",""],["program","프로그램",1,"","programme"],["progress","진보, 진행",2,"",""],["prohibit","금지하다",3,"",""],["project","계획, 프로젝트, 투사하다",1,"",""],["prominent","중요한, 두드러진",3,"",""],["promise","약속하다",2,"",""],["promote","촉진하다, 승진시키다",2,"",""],["prompt","즉각적인, 촉발하다",3,"",""],["pronounce","발음하다, 선언하다",2,"",""],["proof","증거",3,"",""],["proper","적절한",2,"",""],["property","재산, 특성",2,"",""],["proportion","비율, 부분",3,"",""],["propose","제안하다, 청혼하다",2,"",""],["prospect","전망, 가능성",3,"",""],["prosper","번영하다",3,"",""],["protect","보호하다",2,"",""],["protein","단백질",3,"",""],["protest","항의하다, 시위",2,"",""],["proud","자랑스러운",2,"",""],["prove","증명하다",2,"",""],["provide","제공하다",2,"",""],["province","지방, 도(道)",3,"",""],["provoke","유발하다, 화나게 하다",3,"",""],["psychology","심리학",3,"",""],["pub","술집",2,"",""],["public","대중의, 공공의",2,"",""],["publish","출판하다",3,"publisher",""],["pull","당기다",2,"",""],["pump","펌프",2,"",""],["punch","주먹으로 치다",2,"",""],["punish","처벌하다",2,"",""],["pupil","학생, 동공",3,"",""],["puppy","강아지",1,"",""],["purchase","구매하다",2,"",""],["pure","순수한",2,"",""],["purple","보라색의",2,"",""],["purpose","목적",2,"",""],["pursue","추구하다",3,"",""],["push","밀다",1,"",""],["put","놓다, 두다",1,"",""],["puzzle","퍼즐, 당황하게 하다",2,"",""],["quality","질, 품질",2,"qualify",""],["quantity","양, 수량",3,"",""],["quarter","4분의 1, 분기",2,"",""],["queen","여왕",1,"",""],["question","질문",1,"",""],["questionnaire","설문지",3,"",""],["quick","빠른",1,"",""],["quiet","조용한",1,"",""],["quit","그만두다",2,"",""],["quite","꽤, 상당히",2,"",""],["quiz","퀴즈, 간단한 시험",1,"",""],["quote","인용하다",2,"",""],["rabbit","토끼",1,"",""],["race","경주, 인종",1,"racial",""],["radio","라디오",1,"",""],["rage","격노, 분노",3,"",""],["rail","철도, 난간",2,"",""],["rain","비",1,"",""],["rainbow","무지개",2,"",""],["raise","올리다, 기르다",2,"",""],["rally","집회, 결집하다",3,"",""],["random","무작위의",3,"",""],["range","범위, 다양성",2,"",""],["rank","순위, 계급",3,"",""],["rapid","빠른",2,"",""],["rare","드문, 희귀한",2,"",""],["rat","쥐",2,"",""],["rate","비율, 속도, 요금",2,"",""],["rather","오히려, 다소",2,"",""],["rational","이성적인, 합리적인",3,"",""],["raw","날것의",3,"",""],["reach","도달하다, 닿다",2,"",""],["react","반응하다",2,"",""],["read","읽다",1,"",""],["ready","준비된",1,"",""],["real","진짜의, 현실의",2,"realize / realise",""],["rear","뒤쪽, 기르다",3,"",""],["reason","이유, 이성",2,"reasonable",""],["rebel","반역자, 반항하다",3,"",""],["receipt","영수증",3,"",""],["receive","받다",2,"reception",""],["recent","최근의",2,"",""],["recipe","요리법",2,"",""],["recognize","인식하다, 알아보다",2,"",""],["recommend","추천하다",2,"",""],["record","기록, 녹음하다",2,"",""],["recover","회복하다",2,"",""],["recreation","오락, 휴양",1,"",""],["recruit","모집하다, 신병",3,"",""],["red","빨간",1,"",""],["reduce","줄이다",2,"",""],["refer","언급하다, 참조하다",2,"",""],["refine","정제하다, 다듬다",3,"",""],["reflect","반사하다, 반영하다, 숙고하다",2,"",""],["reform","개혁하다",3,"",""],["refrigerate","냉장하다",3,"refrigerator",""],["refuse","거절하다",2,"",""],["regard","여기다, 관련",2,"",""],["region","지역",2,"",""],["register","등록하다",2,"",""],["regret","후회하다",3,"",""],["regular","규칙적인, 정기적인",2,"",""],["regulate","규제하다",3,"",""],["reinforce","강화하다",3,"",""],["reject","거부하다",3,"",""],["relate","관련시키다",2,"relative, relation, relationship",""],["relax","휴식을 취하다",2,"",""],["release","풀어주다, 발표하다",2,"",""],["relevant","관련 있는, 적절한",3,"",""],["relief","안도, 구호",2,"",""],["relieve","완화하다, 덜어주다",3,"",""],["religion","종교",3,"",""],["reluctant","꺼리는, 마지못한",3,"",""],["rely","의지하다",2,"",""],["remain","남다, 여전히 ~이다",2,"",""],["remark","발언, 언급하다",2,"",""],["remedy","치료법, 해결책",3,"",""],["remember","기억하다",1,"",""],["remind","상기시키다",2,"",""],["remote","먼, 외딴",3,"",""],["remove","제거하다",2,"",""],["rent","임대료, 빌리다",2,"",""],["repair","수리하다",2,"",""],["repeat","반복하다",2,"",""],["replace","대체하다",2,"",""],["reply","대답하다",2,"",""],["report","보고하다, 보고서",2,"",""],["represent","나타내다, 대표하다",2,"",""],["republic","공화국",3,"",""],["reputation","평판, 명성",3,"",""],["request","요청하다",2,"",""],["require","요구하다, 필요로 하다",2,"",""],["rescue","구조하다",3,"",""],["research","연구, 조사",2,"",""],["resemble","닮다",3,"",""],["reserve","예약하다, 비축",2,"",""],["reside","거주하다",3,"resident",""],["resign","사임하다",3,"",""],["resist","저항하다",2,"",""],["resolve","해결하다, 결심하다",3,"",""],["resort","휴양지, 의지하다",3,"",""],["resource","자원",2,"",""],["respect","존경하다, 측면",2,"respective",""],["respond","응답하다, 반응하다",2,"",""],["responsible","책임 있는",2,"",""],["rest","휴식, 나머지",2,"",""],["restaurant","식당",1,"",""],["restore","회복시키다, 복원하다",3,"",""],["restrain","억제하다",3,"",""],["restrict","제한하다",3,"",""],["restroom","화장실",1,"",""],["result","결과",2,"",""],["resume","재개하다, 이력서",3,"",""],["retail","소매",3,"",""],["retain","보유하다, 유지하다",3,"",""],["retire","은퇴하다",2,"",""],["retreat","후퇴하다",3,"",""],["return","돌아오다, 돌려주다",1,"",""],["reveal","드러내다, 밝히다",3,"",""],["revenge","복수",3,"",""],["reverse","뒤바꾸다, 반대의",3,"",""],["revise","수정하다, 개정하다",3,"",""],["revive","되살리다, 부활시키다",3,"",""],["revolution","혁명",3,"",""],["reward","보상",3,"",""],["rhythm","리듬",3,"",""],["ribbon","리본",1,"",""],["rice","쌀, 밥",2,"",""],["rich","부유한, 풍부한",1,"",""],["rid","제거하다, 없애다",3,"",""],["ride","타다",2,"",""],["ridicule","비웃다, 조롱",3,"ridiculous",""],["right","오른쪽, 옳은, 권리",1,"",""],["ring","반지, 울리다",1,"",""],["riot","폭동",3,"",""],["rise","오르다, 상승",2,"",""],["risk","위험",2,"",""],["rival","경쟁자",3,"",""],["river","강",1,"",""],["road","길, 도로",1,"",""],["roar","으르렁거리다, 포효",3,"",""],["roast","굽다",3,"",""],["rob","강탈하다",2,"",""],["robot","로봇",1,"",""],["rock","바위, 흔들다",1,"",""],["rocket","로켓",2,"",""],["rod","막대",3,"",""],["role","역할",2,"",""],["roll","구르다, 말다",2,"enroll / enrol",""],["romantic","낭만적인",3,"",""],["roof","지붕",2,"",""],["room","방, 공간",1,"",""],["root","뿌리",2,"",""],["rope","밧줄",2,"",""],["rose","장미",1,"",""],["rot","썩다",3,"",""],["rough","거친, 대략의",2,"",""],["round","둥근, 한 바퀴",2,"",""],["route","경로, 길",2,"",""],["routine","일상, 일과",3,"",""],["row","줄, 노를 젓다",2,"",""],["royal","왕의, 왕실의",2,"",""],["rub","문지르다",2,"rubber",""],["rude","무례한",2,"",""],["ruin","망치다, 폐허",2,"",""],["rule","규칙, 지배하다",2,"",""],["rumor","소문",3,"","rumour"],["run","달리다, 운영하다",1,"",""],["rural","시골의",3,"",""],["rush","서두르다, 돌진",2,"",""],["sack","자루, 해고하다",3,"",""],["sacred","신성한",3,"",""],["sacrifice","희생, 희생하다",3,"",""],["sad","슬픈",1,"",""],["safe","안전한, 금고",1,"",""],["sail","항해하다, 돛",2,"",""],["salad","샐러드",1,"",""],["salary","급여",2,"",""],["sale","판매",1,"",""],["salt","소금",1,"",""],["same","같은",1,"",""],["sample","견본, 표본",2,"",""],["sand","모래",1,"",""],["sandwich","샌드위치",1,"",""],["satellite","위성",3,"",""],["satisfy","만족시키다",2,"",""],["sauce","소스",2,"",""],["save","구하다, 저축하다",1,"",""],["say","말하다",1,"",""],["scale","규모, 저울, 비늘",2,"",""],["scan","훑어보다, 정밀 검사하다",3,"",""],["scandal","추문, 스캔들",3,"",""],["scarce","부족한, 드문",3,"",""],["scare","겁주다",2,"",""],["scarf","스카프",2,"",""],["scatter","흩뿌리다",3,"",""],["scene","장면, 현장",2,"",""],["schedule","일정",2,"",""],["scheme","계획, 책략",3,"",""],["scholar","학자",3,"",""],["school","학교",1,"",""],["science","과학",1,"",""],["scissors","가위",1,"",""],["scope","범위",3,"",""],["score","점수, 득점하다",1,"",""],["scramble","서로 다투다, 뒤섞다",3,"",""],["scratch","긁다",2,"",""],["scream","비명을 지르다",2,"",""],["screen","화면",2,"",""],["screw","나사",3,"",""],["sculpt","조각하다",3,"sculpture",""],["sea","바다",1,"",""],["seal","봉인하다, 물개",2,"",""],["search","찾다, 검색",2,"",""],["season","계절",1,"",""],["seat","좌석",2,"",""],["second","두 번째의, 초",1,"secondary",""],["secret","비밀",2,"",""],["secretary","비서, 장관",2,"",""],["section","부분, 구역",2,"",""],["sector","부문, 분야",3,"",""],["secure","안전한, 확보하다",2,"",""],["see","보다",1,"",""],["seed","씨앗",2,"",""],["seek","찾다, 추구하다",2,"",""],["seem","~처럼 보이다",2,"",""],["seize","붙잡다, 장악하다",3,"",""],["select","선택하다",2,"",""],["self","자아, 자신",2,"",""],["sell","팔다",1,"",""],["send","보내다",1,"",""],["senior","연장자, 상급의",2,"",""],["sense","감각, 의미",2,"sensation",""],["sensible","분별 있는, 현명한",3,"",""],["sentence","문장, 선고",2,"",""],["sentiment","감정, 정서",3,"",""],["separate","분리하다, 별개의",2,"",""],["sequence","순서, 연속",3,"",""],["series","연속, 시리즈",2,"",""],["serious","심각한, 진지한",2,"",""],["serve","봉사하다, 제공하다",2,"",""],["service","서비스, 봉사",1,"",""],["session","기간, 회의",2,"",""],["set","놓다, 세트",1,"",""],["settle","정착하다, 해결하다",2,"",""],["seven","7, 일곱",1,"",""],["several","몇몇의",2,"",""],["severe","심각한, 엄격한",3,"",""],["sew","바느질하다",2,"",""],["sex","성, 성별",2,"",""],["shade","그늘, 색조",2,"",""],["shadow","그림자",2,"",""],["shake","흔들다",2,"",""],["shall","~할 것이다",2,"",""],["shallow","얕은",3,"",""],["shame","수치심, 창피",2,"",""],["shape","모양",2,"",""],["share","공유하다, 몫",2,"",""],["sharp","날카로운",2,"",""],["shave","면도하다",2,"",""],["she","그녀",1,"",""],["sheep","양",2,"",""],["sheet","시트, (종이) 한 장",2,"",""],["shelf","선반",2,"",""],["shell","껍질, 조개껍데기",2,"",""],["shelter","주거지, 피난처",2,"",""],["shift","바꾸다, 교대 근무",2,"",""],["shine","빛나다",2,"",""],["ship","배",1,"",""],["shirt","셔츠",1,"",""],["shock","충격",2,"",""],["shoe","신발",1,"",""],["shoot","쏘다",2,"",""],["shop","가게, 쇼핑하다",1,"",""],["shore","해안, 물가",2,"",""],["short","짧은",1,"",""],["should","~해야 한다",1,"",""],["shoulder","어깨",2,"",""],["shout","외치다",2,"",""],["show","보여주다, 쇼",1,"",""],["shower","샤워, 소나기",2,"",""],["shut","닫다",2,"",""],["shy","수줍은",1,"",""],["sick","아픈",1,"",""],["side","측면, 옆",1,"",""],["sigh","한숨 쉬다",3,"",""],["sight","시력, 광경",2,"",""],["sign","표지판, 서명하다",2,"significant",""],["silent","조용한, 침묵하는",3,"",""],["silly","어리석은",2,"",""],["silver","은",2,"",""],["similar","비슷한",2,"",""],["simple","간단한",2,"",""],["simulate","모의 실험하다, 흉내 내다",3,"",""],["simultaneous","동시의",3,"",""],["sin","죄",3,"",""],["since","~이후로, ~때문에",2,"",""],["sing","노래하다",1,"",""],["single","단 하나의, 독신의",2,"",""],["sink","가라앉다, 싱크대",2,"",""],["sister","자매",1,"",""],["sit","앉다",1,"",""],["site","장소, 현장",2,"",""],["situate","위치시키다",2,"situation",""],["six","6, 여섯",1,"",""],["size","크기",1,"",""],["skate","스케이트를 타다",1,"",""],["ski","스키를 타다",1,"",""],["skill","기술",2,"",""],["skin","피부",1,"",""],["skip","거르다, 건너뛰다",3,"",""],["skirt","치마",1,"",""],["sky","하늘",1,"",""],["slave","노예",2,"",""],["sleep","자다",1,"",""],["slice","얇은 조각",3,"",""],["slide","미끄러지다",2,"",""],["slight","약간의",2,"",""],["slim","날씬한",3,"",""],["slip","미끄러지다",2,"",""],["slope","경사, 비탈",3,"",""],["slow","느린",1,"",""],["small","작은",1,"",""],["smart","똑똑한",2,"",""],["smash","박살 내다",2,"",""],["smell","냄새, 냄새 맡다",1,"",""],["smile","미소 짓다",1,"",""],["smoke","연기, 담배 피우다",2,"",""],["smooth","매끄러운",2,"",""],["snack","간식",2,"",""],["snake","뱀",2,"",""],["snap","딱 부러지다, 스냅 사진",2,"",""],["sneak","몰래 가다",3,"",""],["snow","눈",1,"",""],["so","그래서, 매우",1,"",""],["soak","흠뻑 적시다",3,"",""],["soap","비누",3,"",""],["soccer","축구",1,"",""],["social","사회의, 사교적인",2,"",""],["society","사회",2,"",""],["sociology","사회학",3,"",""],["sock","양말",1,"",""],["soft","부드러운",1,"",""],["software","소프트웨어",1,"",""],["soil","흙, 토양",2,"",""],["soldier","군인",2,"",""],["sole","유일한, 발바닥",3,"",""],["solid","고체, 단단한",2,"",""],["solve","해결하다",2,"",""],["some","약간의, 어떤",1,"",""],["somewhat","다소",2,"",""],["son","아들",1,"",""],["song","노래",1,"",""],["soon","곧",2,"",""],["sophisticate","세련되게 하다",3,"",""],["sore","아픈, 쓰린",2,"",""],["sorry","미안한, 유감스러운",1,"",""],["sort","종류, 분류하다",2,"",""],["soul","영혼",2,"",""],["sound","소리, ~처럼 들리다",1,"",""],["soup","수프",1,"",""],["sour","신, 시큼한",2,"",""],["source","원천, 출처",2,"",""],["south","남쪽",1,"",""],["space","공간, 우주",1,"",""],["spaghetti","스파게티",1,"",""],["span","기간, 폭",3,"",""],["spare","여분의, 할애하다",2,"",""],["spark","불꽃",3,"",""],["speak","말하다",1,"",""],["species","종(種)",2,"special",""],["specific","구체적인, 특정한",2,"",""],["spectacle","장관, 구경거리",3,"",""],["spectrum","스펙트럼, 범위",3,"",""],["speech","연설, 말",2,"",""],["speed","속도",1,"",""],["spell","철자를 쓰다, 주문",2,"",""],["spend","소비하다, 보내다",2,"",""],["sphere","구, 영역",3,"",""],["spill","엎지르다",3,"",""],["spin","회전하다",2,"",""],["spirit","정신, 영혼",2,"",""],["spit","침을 뱉다",3,"",""],["splash","튀기다",3,"",""],["split","쪼개다, 나누다",3,"",""],["spoil","망치다",2,"",""],["sponsor","후원자, 후원하다",2,"",""],["spoon","숟가락",1,"",""],["sport","운동, 스포츠",1,"",""],["spot","장소, 점, 발견하다",2,"",""],["spouse","배우자",3,"",""],["spray","뿌리다, 분무기",2,"",""],["spread","퍼지다, 펼치다",2,"",""],["spring","봄, 용수철, 샘",1,"",""],["spy","스파이, 간첩",2,"",""],["square","정사각형, 광장",2,"",""],["squeeze","짜다, 쥐다",3,"",""],["stable","안정된, 마구간",2,"",""],["stack","더미, 쌓다",3,"",""],["staff","직원",1,"",""],["stage","무대, 단계",2,"",""],["stain","얼룩",3,"",""],["stairs","계단",2,"",""],["stamp","우표, 도장",2,"",""],["stand","서다, 견디다",1,"",""],["standard","기준, 표준",2,"",""],["star","별, 스타",1,"",""],["stare","응시하다",2,"",""],["start","시작하다",1,"",""],["starve","굶주리다",3,"",""],["state","상태, 주(州), 진술하다",2,"",""],["station","역, 정거장",2,"",""],["statistic","통계",3,"",""],["statue","조각상",3,"",""],["status","지위, 상태",3,"",""],["stay","머무르다",1,"",""],["steady","꾸준한, 안정된",2,"",""],["steak","스테이크",1,"",""],["steal","훔치다",2,"",""],["steam","증기",2,"",""],["steel","강철",2,"",""],["steep","가파른",3,"",""],["stem","줄기, 유래하다",3,"",""],["step","걸음, 단계",2,"",""],["stick","막대기, 붙이다",2,"",""],["stiff","뻣뻣한",3,"",""],["still","아직, 여전히, 정지한",2,"",""],["stimulate","자극하다",3,"",""],["stir","휘젓다",2,"",""],["stitch","바늘땀, 꿰매다",3,"",""],["stock","재고, 주식",2,"",""],["stomach","위, 배",2,"",""],["stone","돌",1,"",""],["stop","멈추다",1,"",""],["store","가게, 저장하다",1,"",""],["storm","폭풍",2,"",""],["story","이야기, 층",1,"",""],["stove","난로",3,"",""],["straight","곧은, 똑바로",2,"",""],["strain","긴장, 부담",3,"",""],["strange","이상한, 낯선",2,"",""],["strategy","전략",2,"",""],["strawberry","딸기",2,"",""],["stream","개울, 흐름",2,"",""],["street","거리",1,"",""],["stress","스트레스, 강조하다",2,"",""],["stretch","늘이다, 뻗다",2,"",""],["strict","엄격한",3,"",""],["strike","치다, 파업",2,"",""],["string","끈, 줄",2,"",""],["strip","벗기다, 길고 가느다란 조각",3,"",""],["stripe","줄무늬",3,"",""],["stroke","타격, 뇌졸중, 쓰다듬다",3,"",""],["strong","강한",1,"",""],["structure","구조",2,"",""],["struggle","투쟁하다, 애쓰다",2,"",""],["studio","스튜디오, 작업실",2,"",""],["study","공부하다, 연구",1,"student",""],["stuff","물건, 채우다",2,"",""],["style","양식, 스타일",1,"",""],["subject","주제, 과목, 대상",2,"subjective",""],["submarine","잠수함",3,"",""],["submit","제출하다, 복종하다",3,"submission",""],["subscribe","구독하다",3,"",""],["substance","물질, 실체",3,"substantial",""],["substitute","대체하다, 대용품",3,"",""],["subtle","미묘한",3,"",""],["suburb","교외",3,"",""],["subway","지하철",1,"",""],["succeed","성공하다, 뒤를 잇다",2,"",""],["success","성공",2,"",""],["such","그러한",2,"",""],["suck","빨다",3,"",""],["sudden","갑작스러운",2,"",""],["suffer","고통받다",2,"",""],["suffice","충분하다",3,"sufficient",""],["sugar","설탕",1,"",""],["suggest","제안하다, 암시하다",2,"",""],["suicide","자살",3,"",""],["suit","정장, 어울리다",2,"",""],["suite","스위트룸, 한 벌",3,"",""],["sum","합계, 요약하다",2,"summary",""],["summer","여름",1,"",""],["summit","정상, 정상회담",3,"",""],["sun","태양",1,"",""],["super","최고의, 대단한",2,"",""],["superb","최고의, 훌륭한",3,"",""],["superior","우수한, 상급자",3,"",""],["supervise","감독하다",3,"",""],["supper","저녁 식사",2,"",""],["supplement","보충, 보충하다",3,"",""],["supply","공급하다",2,"",""],["support","지지하다, 지원",2,"",""],["suppose","가정하다, 생각하다",2,"",""],["sure","확신하는",1,"ensure",""],["surface","표면",2,"",""],["surgery","수술",3,"",""],["surprise","놀라게 하다",2,"",""],["surrender","항복하다",3,"",""],["surround","둘러싸다",2,"",""],["survey","설문 조사",2,"",""],["survive","살아남다",2,"",""],["suspect","의심하다, 용의자",2,"",""],["suspend","매달다, 중단하다",3,"",""],["sustain","유지하다, 지탱하다",3,"",""],["swallow","삼키다, 제비",2,"",""],["swear","맹세하다, 욕하다",3,"",""],["sweat","땀",3,"",""],["sweater","스웨터",2,"",""],["sweep","쓸다",2,"",""],["sweet","달콤한",2,"",""],["swell","붓다, 부풀다",3,"",""],["swift","빠른, 신속한",3,"",""],["swim","수영하다",1,"",""],["swing","흔들다, 그네",2,"",""],["switch","스위치, 바꾸다",2,"",""],["symbol","상징",3,"",""],["sympathy","동정, 공감",3,"",""],["symphony","교향곡",3,"",""],["symptom","증상",3,"",""],["system","체계, 제도",2,"",""],["table","탁자, 표",1,"",""],["tackle","다루다, 태클하다",3,"",""],["tag","꼬리표",3,"",""],["tail","꼬리",1,"",""],["take","가져가다, 잡다",1,"mistake",""],["tale","이야기",2,"",""],["talent","재능",3,"",""],["talk","말하다",1,"",""],["tall","키가 큰",1,"",""],["tank","탱크, 저장 통",2,"",""],["tap","가볍게 두드리다, 수도꼭지",2,"",""],["tape","테이프",1,"",""],["target","목표, 표적",2,"",""],["task","과제, 일",3,"",""],["taste","맛, 맛보다",1,"",""],["tax","세금",2,"",""],["taxi","택시",1,"",""],["tea","차",2,"",""],["teach","가르치다",1,"",""],["team","팀",1,"",""],["tear","눈물, 찢다",2,"",""],["tease","놀리다",3,"",""],["technique","기술, 기법",2,"","technic"],["technology","과학 기술",2,"",""],["teenage","십대의",2,"",""],["telegraph","전보",3,"",""],["telephone","전화",1,"","phone"],["television","텔레비전",1,"",""],["tell","말하다",1,"",""],["temperature","온도, 체온",2,"",""],["temple","사원, 절",3,"",""],["temporary","일시적인",3,"",""],["tempt","유혹하다",3,"",""],["ten","10, 열",1,"",""],["tenant","세입자",3,"",""],["tend","~하는 경향이 있다, 돌보다",2,"",""],["tender","부드러운, 다정한",3,"",""],["tennis","테니스",1,"",""],["tense","긴장한, 시제",2,"",""],["tent","텐트",1,"",""],["term","용어, 기간, 학기",2,"",""],["terminal","터미널, 말기의",3,"",""],["terminate","끝내다, 종료하다",3,"",""],["terrace","테라스",3,"",""],["terrible","끔찍한",2,"",""],["terrific","훌륭한, 엄청난",3,"",""],["territory","영토, 영역",3,"",""],["terror","공포, 테러",3,"terrorist",""],["test","시험",1,"",""],["text","본문, 문자",2,"",""],["textbook","교과서",1,"",""],["than","~보다",1,"",""],["thank","감사하다",1,"",""],["that","저것, 그것",1,"",""],["the","그",1,"",""],["theater","극장",2,"","theatre"],["theme","주제",3,"",""],["then","그때, 그 다음에",2,"",""],["theory","이론",2,"",""],["therapy","치료",3,"",""],["there","거기에",1,"",""],["therefore","그러므로",2,"",""],["they","그들",1,"",""],["thick","두꺼운",2,"",""],["thief","도둑",2,"",""],["thin","얇은, 마른",2,"",""],["thing","것, 물건",1,"",""],["think","생각하다",1,"",""],["third","세 번째의",1,"",""],["thirst","갈증",1,"",""],["thirteen","13, 열셋",1,"",""],["thirty","30, 서른",1,"",""],["this","이것",1,"",""],["thorough","철저한",3,"",""],["though","비록 ~이지만",2,"",""],["thousand","1000, 천",2,"",""],["thread","실",3,"",""],["threat","위협",2,"",""],["three","3, 셋",1,"",""],["thrill","전율, 흥분",3,"",""],["throat","목구멍",2,"",""],["through","~을 통하여",2,"",""],["throw","던지다",2,"",""],["thumb","엄지손가락",3,"",""],["thus","따라서, 이와 같이",2,"",""],["tick","똑딱거리다, 체크 표시",3,"",""],["ticket","표, 티켓",1,"",""],["tide","조수, 조류",2,"tidy",""],["tie","묶다, 넥타이",2,"",""],["tiger","호랑이",1,"",""],["tight","꽉 끼는, 단단한",2,"",""],["till","~까지",2,"",""],["timber","목재",3,"",""],["time","시간",1,"",""],["tin","주석, 깡통",2,"",""],["tiny","아주 작은",2,"",""],["tip","끝, 팁, 조언",2,"",""],["tire","피곤하게 하다, 타이어",1,"tired",""],["tissue","조직, 화장지",3,"",""],["title","제목",2,"entitle",""],["to","~로, ~에게",1,"",""],["toast","토스트, 건배",2,"",""],["today","오늘",1,"",""],["toe","발가락",2,"",""],["together","함께",1,"",""],["toilet","화장실, 변기",2,"",""],["tomato","토마토",1,"",""],["tomorrow","내일",1,"",""],["tone","어조, 음색",2,"",""],["tongue","혀, 언어",2,"",""],["tonight","오늘 밤",1,"",""],["too","너무, ~도 또한",1,"",""],["tool","도구",2,"",""],["tooth","이, 치아",1,"",""],["top","꼭대기, 최고의",1,"",""],["topic","주제",2,"",""],["torture","고문",3,"",""],["toss","던지다",3,"",""],["total","전체의, 합계",2,"",""],["touch","만지다",1,"",""],["tough","힘든, 강인한",2,"",""],["tour","여행, 관광",2,"",""],["toward","~쪽으로",2,"","towards"],["towel","수건",2,"",""],["tower","탑",2,"",""],["town","마을, 소도시",1,"",""],["toxic","유독한",3,"",""],["toy","장난감",1,"",""],["trace","흔적, 추적하다",2,"",""],["track","자취, 선로, 추적하다",1,"",""],["trade","무역, 거래",2,"",""],["tradition","전통",2,"",""],["traffic","교통",2,"",""],["tragic","비극적인",3,"",""],["trail","오솔길, 자국",3,"",""],["train","기차, 훈련하다",1,"",""],["transact","거래하다",3,"",""],["transfer","옮기다, 갈아타다",2,"",""],["transform","변형시키다",3,"",""],["transition","전환, 이행",3,"",""],["translate","번역하다",3,"",""],["transmit","전송하다, 전염시키다",3,"",""],["transport","수송하다, 교통수단",2,"transportation",""],["trap","덫, 가두다",2,"",""],["travel","여행하다",1,"",""],["tray","쟁반",2,"",""],["treasure","보물",3,"",""],["treat","대하다, 치료하다",2,"",""],["treaty","조약",3,"",""],["tree","나무",1,"",""],["tremendous","엄청난",3,"",""],["trend","경향, 추세",3,"",""],["triangle","삼각형",2,"",""],["tribe","부족",3,"",""],["trick","속임수, 묘기",2,"",""],["trigger","방아쇠, 촉발하다",3,"",""],["trim","다듬다",3,"",""],["trip","여행",1,"",""],["triumph","승리, 대성공",3,"",""],["troop","군대, 무리",3,"",""],["trouble","문제, 곤란",2,"",""],["truck","트럭",1,"",""],["true","진실의, 사실인",1,"",""],["trunk","나무줄기, 트렁크",2,"",""],["trust","신뢰하다",2,"",""],["truth","진실",2,"",""],["try","시도하다, 노력하다",1,"trial",""],["tube","관, 튜브",3,"",""],["tune","곡조, 조율하다",2,"",""],["tunnel","터널",3,"",""],["turn","돌다, 차례",1,"",""],["turnover","이직률, 매출액",3,"",""],["twelve","12, 열둘",1,"",""],["twenty","20, 스물",1,"",""],["twenty-first","21번째의",1,"",""],["twenty-second","22번째의",1,"",""],["twenty-third","23번째의",1,"",""],["twice","두 번, 두 배",1,"",""],["twin","쌍둥이",2,"",""],["twist","비틀다",2,"",""],["two","2, 둘",1,"",""],["type","유형, 타자 치다",1,"",""],["ugly","못생긴, 추한",1,"",""],["ultimate","궁극적인, 최후의",3,"",""],["umbrella","우산",1,"",""],["uncle","삼촌",1,"",""],["under","~아래에",1,"",""],["undergo","겪다",3,"",""],["underlie","기초가 되다, 근저에 있다",3,"",""],["undermine","약화시키다",3,"",""],["understand","이해하다",1,"",""],["undertake","떠맡다, 착수하다",3,"",""],["uniform","제복, 균일한",2,"",""],["unify","통합하다",3,"",""],["unique","독특한, 유일한",3,"",""],["unit","단위, 부대",2,"",""],["unite","연합하다, 통합하다",2,"union",""],["universe","우주",3,"",""],["university","대학교",2,"",""],["unless","~하지 않는 한",2,"",""],["until","~까지",2,"",""],["up","위로",1,"",""],["update","갱신하다, 최신 정보",3,"",""],["upon","~위에",2,"",""],["upper","위쪽의, 상부의",2,"",""],["upset","속상한, 뒤엎다",2,"",""],["upward","위쪽으로",3,"","upwards"],["urban","도시의",3,"",""],["urge","촉구하다, 충동",3,"urgent",""],["use","사용하다",1,"usual",""],["utilize","활용하다",3,"","utilise"],["utter","말하다, 완전한",3,"",""],["vacate","비우다",3,"vacation",""],["vaccine","백신",3,"",""],["vacuum","진공, 진공청소기",3,"",""],["vague","모호한, 막연한",3,"",""],["valid","유효한, 타당한",3,"",""],["valley","계곡",2,"",""],["value","가치",2,"",""],["van","승합차",2,"",""],["vanish","사라지다",3,"",""],["various","다양한",2,"",""],["vary","다르다, 변화하다",2,"",""],["vast","광대한, 막대한",3,"",""],["vegetable","채소",1,"",""],["vehicle","차량, 탈것",2,"",""],["venture","모험, 벤처 사업",3,"",""],["verb","동사",3,"verbal",""],["verse","운문, 절",3,"",""],["version","판, 버전",2,"",""],["versus","~대(對)",3,"",""],["vertical","수직의",3,"",""],["very","매우",1,"",""],["vessel","선박, 그릇, 혈관",3,"",""],["veterinarian","수의사",3,"",""],["via","~을 경유하여",3,"",""],["vice","악, 부(副)-",3,"",""],["victim","희생자, 피해자",2,"",""],["victory","승리",3,"",""],["video","비디오",1,"",""],["view","견해, 경치",2,"interview, review",""],["vigor","활력, 정력",3,"vigorous",""],["villa","별장",2,"",""],["village","마을",2,"",""],["violent","폭력적인",2,"",""],["violin","바이올린",1,"",""],["virgin","처녀, 처음의",3,"",""],["virtue","미덕, 장점",3,"virtual",""],["virus","바이러스",3,"",""],["visible","눈에 보이는",3,"",""],["vision","시력, 비전",2,"",""],["visit","방문하다",1,"",""],["visual","시각의",3,"",""],["vital","필수적인, 생명의",3,"",""],["vivid","생생한, 선명한",3,"",""],["vocabulary","어휘",3,"",""],["vocation","직업, 천직",3,"",""],["voice","목소리",1,"",""],["volume","부피, 음량, 권",2,"",""],["volunteer","자원봉사자, 자원하다",2,"",""],["vote","투표하다",2,"",""],["wage","임금",2,"",""],["wait","기다리다",1,"",""],["wake","깨다, 깨우다",1,"",""],["walk","걷다",1,"",""],["wall","벽",1,"",""],["wander","돌아다니다, 헤매다",3,"",""],["want","원하다",1,"",""],["war","전쟁",1,"",""],["warehouse","창고",3,"",""],["warm","따뜻한",1,"",""],["warn","경고하다",2,"",""],["warrant","보증하다, 영장",3,"",""],["wash","씻다",1,"",""],["waste","낭비하다, 쓰레기",2,"",""],["watch","보다, 손목시계",1,"",""],["water","물",1,"",""],["watermelon","수박",1,"",""],["wave","파도, 흔들다",2,"",""],["way","길, 방법",1,"",""],["we","우리",1,"",""],["weak","약한",2,"",""],["wealth","부, 재산",3,"",""],["weapon","무기",2,"",""],["wear","입다, 착용하다",1,"",""],["weather","날씨",1,"",""],["weave","짜다, 엮다",3,"",""],["website","웹사이트",1,"",""],["wedding","결혼식",1,"",""],["weed","잡초",3,"",""],["week","주, 일주일",1,"",""],["weekend","주말",1,"",""],["weigh","무게가 나가다, 저울질하다",2,"",""],["weight","무게, 체중",1,"",""],["weird","이상한, 기묘한",3,"",""],["welcome","환영하다",1,"",""],["welfare","복지",3,"",""],["well","잘, 우물, 건강한",1,"",""],["west","서쪽",1,"",""],["wet","젖은",1,"",""],["whale","고래",2,"",""],["what","무엇",1,"",""],["wheat","밀",3,"",""],["wheel","바퀴",2,"",""],["when","언제, ~할 때",1,"",""],["where","어디에",1,"",""],["whereas","반면에",3,"",""],["whether","~인지 아닌지",2,"",""],["which","어느 것",2,"",""],["while","~하는 동안",2,"",""],["whip","채찍",3,"",""],["whisper","속삭이다",2,"",""],["whistle","휘파람, 호루라기",2,"",""],["white","흰",1,"",""],["who","누구",1,"",""],["whole","전체의",2,"",""],["why","왜",1,"",""],["wicked","사악한",3,"",""],["wide","넓은",2,"",""],["wife","아내",1,"",""],["wild","야생의",2,"",""],["will","~할 것이다, 의지, 유언",1,"",""],["win","이기다",1,"",""],["wind","바람, 감다",1,"",""],["window","창문",1,"",""],["wine","포도주",1,"",""],["wing","날개",2,"",""],["winter","겨울",1,"",""],["wipe","닦다",2,"",""],["wire","철사, 전선",2,"",""],["wise","현명한",2,"",""],["wish","바라다, 소원",1,"",""],["wit","재치",3,"",""],["with","~와 함께",1,"",""],["withdraw","철수하다, 인출하다",3,"",""],["within","~이내에",2,"",""],["without","~없이",2,"",""],["witness","목격자, 목격하다",3,"",""],["woman","여자",1,"",""],["wonder","궁금해하다, 경이",2,"",""],["wood","나무, 목재",1,"",""],["wool","양모",2,"",""],["word","단어, 말",1,"",""],["work","일하다, 작품",1,"",""],["world","세계",1,"",""],["worry","걱정하다",1,"",""],["worship","숭배하다, 예배",3,"",""],["worth","가치가 있는",2,"",""],["would","~일 것이다",2,"",""],["wound","상처, 부상",2,"",""],["wrap","싸다, 포장하다",2,"",""],["wreck","난파, 망가뜨리다",3,"",""],["write","쓰다",1,"",""],["wrong","틀린, 잘못된",1,"",""],["year","해, 년",1,"",""],["yell","소리치다",2,"",""],["yellow","노란",1,"",""],["yes","네, 예",1,"","yeah / yep"],["yesterday","어제",1,"",""],["yet","아직, 그러나",2,"",""],["yield","산출하다, 양보하다",3,"",""],["you","너, 당신",1,"",""],["young","젊은, 어린",1,"",""],["zebra","얼룩말",2,"",""],["zero","0, 영",2,"",""],["zone","지역, 구역",3,"",""],["zoo","동물원",1,"",""]];
+const LV_NAME = {1:'초등', 2:'중등', 3:'고등'};
+const IDX = new Map(WORDS.map((w,i)=>[w[0],i]));
+
+/* =====================================================================
+   저장소 (Firebase 또는 localStorage)
+   ===================================================================== */
+const FB_ON = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+let fb = null;           // {auth, db, mod}
+let user = null;         // {uid, name, photo, cloud}
+// prog[word] = [출제수, 정답수, 오답수, 현재연속, 최고연속, 완전학습(0/1), 마지막시각]
+let data = {prog:{}, daily:{}, best:0, games:0};
+let saveTimer = null;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg, ms=2200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+
+function P(w){ return data.prog[w] || (data.prog[w]=[0,0,0,0,0,0,0]); }
+function getP(w){ return data.prog[w] || null; }
+
+async function initFirebase(){
+  if(!FB_ON) return null;
+  const [appM, authM, fsM] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+  ]);
+  const app = appM.initializeApp(FIREBASE_CONFIG);
+  return { auth: authM.getAuth(app), db: fsM.getFirestore(app), A: authM, F: fsM };
+}
+
+const localKey = uid => 'vocab3d_v1_' + uid;
+function loadLocal(uid){
+  try{ const s = localStorage.getItem(localKey(uid)); if(s) return JSON.parse(s); }catch(e){}
+  return null;
+}
+function normalize(d){
+  d = d || {};
+  return { prog: d.prog||{}, daily: d.daily||{}, best: d.best||0, games: d.games||0 };
+}
+function mergeData(a, b){ // 두 기록 중 더 많이 진행된 쪽을 단어별로 채택
+  const out = normalize(a); b = normalize(b);
+  for(const [w,p] of Object.entries(b.prog)){ const q=out.prog[w]; if(!q || (p[0]>q[0]) || (p[6]||0)>(q[6]||0)) out.prog[w]=p; }
+  for(const [d,v] of Object.entries(b.daily)){ const q=out.daily[d]; if(!q || (v.q||0)>(q.q||0)) out.daily[d]=v; }
+  out.best = Math.max(out.best, b.best); out.games = Math.max(out.games, b.games);
+  return out;
+}
+async function loadUserData(){
+  const local = loadLocal(user.uid);
+  if(user.cloud){
+    try{
+      const snap = await fb.F.getDoc(fb.F.doc(fb.db,'users',user.uid));
+      const cloud = snap.exists() ? snap.data() : null;
+      data = mergeData(cloud, local);
+      setSync('☁️ 동기화됨');
+    }catch(e){ console.error(e); data = normalize(local); setSync('⚠️ 오프라인'); }
+  } else { data = normalize(local); setSync('💻 로컬 저장'); }
+}
+function setSync(t){ $('#uSync').textContent = t; }
+function summary(){
+  let s1=0,s2=0,s3=0,seen=0,cor=0,tot=0;
+  for(const w of WORDS){ const p=getP(w[0]); if(!p) continue; if(p[0]>0) seen++; cor+=p[1]; tot+=p[1]+p[2];
+    if(p[4]>=1) s1++; if(p[4]>=2) s2++; if(p[4]>=3||p[5]) s3++; }
+  return {s1,s2,s3,seen,cor,tot};
+}
+function snapshotDaily(){
+  const s = summary(); const d = data.daily[today()] || {q:0,c:0};
+  d.s1=s.s1; d.s2=s.s2; d.s3=s.s3; data.daily[today()] = d;
+}
+function save(immediate=false){
+  snapshotDaily();
+  try{ localStorage.setItem(localKey(user.uid), JSON.stringify(data)); }catch(e){}
+  if(!user.cloud) return Promise.resolve();
+  clearTimeout(saveTimer);
+  const run = async ()=>{
+    try{
+      setSync('⏳ 저장 중');
+      const s = summary(), doc = {...data, name:user.name, role:user.role, updated: Date.now(), summary:{seen:s.seen, cor:s.cor, wrong:s.tot-s.cor, s1:s.s1, s2:s.s2, s3:s.s3}};
+      if(user.role==='student') Object.assign(doc, {sid:user.sid, classCode:user.classCode, teacherUid:user.teacherUid||null});
+      await fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid), doc);
+      setSync('☁️ 동기화됨');
+    }catch(e){ console.error(e); setSync('⚠️ 저장 실패'); }
+  };
+  if(immediate) return run(); saveTimer = setTimeout(run, 1500);
+}
+
+/* =====================================================================
+   로그인 (교사: Google / 학생: 반 코드 + 학번 + 이름 + 비밀번호)
+   ===================================================================== */
+const URL_CODE = (new URLSearchParams(location.search).get('c')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+let pendingStudent = null;      // 학생 로그인 직전에 입력한 정보
+const STU_DOMAIN = '@students.vocab3d.example';
+const stuEmail = (code, sid) => (code+'-'+sid).toLowerCase() + STU_DOMAIN;
+const stuPw = pin => 'v3d-' + pin;   // Firebase 최소 길이(6자)를 맞추기 위한 접두어
+const isGoogle = u => (u.providerData||[]).some(p=>p.providerId==='google.com');
+
+async function boot(){
+  if(URL_CODE){ $('#sCode').value = URL_CODE; $('#sCode').classList.add('hidden'); }
+  if(!FB_ON){
+    $('#cfgNote').classList.remove('hidden'); $('#localBox').classList.remove('hidden');
+    $('#stuBox').classList.add('hidden'); $('#teacherBox').classList.add('hidden');
+    return;
+  }
+  try{
+    fb = await initFirebase();
+    fb.A.getRedirectResult(fb.auth).catch(()=>{});
+    fb.A.onAuthStateChanged(fb.auth, u=>{ if(u && !user) enterAs(u).catch(e=>{ console.error(e); toast('입장 실패: '+e.message, 4000); }); });
+    if(URL_CODE) showClassInfo(URL_CODE);
+  }catch(e){ console.error(e); $('#cfgNote').classList.remove('hidden'); $('#cfgNote').textContent='Firebase 연결 실패: '+e.message; }
+}
+async function getClass(code){
+  const s = await fb.F.getDoc(fb.F.doc(fb.db,'classes',code));
+  return s.exists() ? {code, ...s.data()} : null;
+}
+async function showClassInfo(code){
+  const box = $('#classInfo'); box.classList.remove('hidden'); box.textContent = '반 정보를 불러오는 중…';
+  try{
+    const c = await getClass(code);
+    box.innerHTML = c ? `<b>${esc(c.name)}</b><span>${esc(c.teacherName||'')} 선생님 · 반 코드 ${esc(code)}</span>`
+                      : `<b style="color:#ff9b9b">반 코드 ${esc(code)}를 찾을 수 없습니다</b><span>선생님께 QR 코드를 다시 받아 주세요.</span>`;
+  }catch(e){ box.textContent = '반 정보를 불러오지 못했습니다: '+e.message; }
+}
+$('#googleBtn').onclick = async ()=>{
+  if(!fb){ toast('Firebase가 아직 설정되지 않았습니다. README를 참고해 FIREBASE_CONFIG를 설정하세요.', 3500); return; }
+  const prov = new fb.A.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
+  try{ await fb.A.setPersistence(fb.auth, fb.A.browserLocalPersistence); await fb.A.signInWithPopup(fb.auth, prov); }
+  catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)) fb.A.signInWithRedirect(fb.auth, prov);
+    else toast('로그인 실패: '+(e.code||e.message), 4000);
+  }
+};
+$('#sBtn').onclick = async ()=>{
+  const code = (URL_CODE || $('#sCode').value).trim().toUpperCase();
+  const sid = $('#sId').value.trim(), name = $('#sName').value.trim(), pin = $('#sPin').value;
+  if(!/^[A-Z0-9]{6}$/.test(code)){ $('#sCode').focus(); return toast('반 코드 6자리를 입력하세요 (QR로 들어오면 자동 입력됩니다)'); }
+  if(!/^[A-Za-z0-9-]{1,20}$/.test(sid)){ $('#sId').focus(); return toast('학번은 숫자(또는 영문)로 입력하세요'); }
+  if(!name){ $('#sName').focus(); return toast('이름을 입력하세요'); }
+  if(pin.length<4){ $('#sPin').focus(); return toast('비밀번호는 4자리 이상으로 정하세요'); }
+  const btn = $('#sBtn'); btn.disabled = true; btn.textContent = '확인 중…';
+  try{
+    const cls = await getClass(code);
+    if(!cls){ toast('반 코드를 찾을 수 없습니다. 선생님께 확인하세요.', 3500); return; }
+    pendingStudent = {code, sid, name, cls, isNew:false};
+    await fb.A.setPersistence(fb.auth, fb.A.browserSessionPersistence);   // 탭을 닫으면 로그아웃 (공용 기기 보호)
+    const email = stuEmail(code, sid), pw = stuPw(pin);
+    try{ await fb.A.signInWithEmailAndPassword(fb.auth, email, pw); }
+    catch(e){
+      if(e.code==='auth/wrong-password'){ throw {friendly:'비밀번호가 맞지 않습니다.'}; }
+      if(!['auth/invalid-credential','auth/user-not-found','auth/invalid-login-credentials'].includes(e.code)) throw e;
+      pendingStudent.isNew = true;
+      try{ await fb.A.createUserWithEmailAndPassword(fb.auth, email, pw); }
+      catch(e2){ if(e2.code==='auth/email-already-in-use') throw {friendly:'이미 등록된 학번입니다. 비밀번호가 맞지 않습니다.'}; throw e2; }
+    }
+  }catch(e){
+    pendingStudent = null; $('#sPin').value='';
+    toast(e.friendly || ('입장 실패: '+(e.code||e.message)), 4000);
+  }finally{ btn.disabled = false; btn.textContent = '입장하기'; }
+};
+['#sCode','#sId','#sName','#sPin'].forEach(s=>$(s).addEventListener('keydown', e=>{ if(e.key==='Enter') $('#sBtn').click(); }));
+
+async function enterAs(u){
+  if(user) return;
+  if(isGoogle(u)){
+    user = {uid:u.uid, name:u.displayName||u.email, photo:u.photoURL, cloud:true, role:'teacher', email:u.email};
+  } else {
+    let prof = null;
+    if(pendingStudent){ const p = pendingStudent; prof = {classCode:p.code, sid:p.sid, name:p.name, teacherUid:p.cls.teacherUid, className:p.cls.name, teacherName:p.cls.teacherName, isNew:p.isNew}; }
+    else {   // 새로고침 등으로 세션이 복원된 경우
+      const s = await fb.F.getDoc(fb.F.doc(fb.db,'users',u.uid)); const d = s.exists()? s.data() : {};
+      const code = d.classCode || (u.email||'').split('-')[0].toUpperCase();
+      const cls = await getClass(code);
+      prof = {classCode:code, sid:d.sid || (u.email||'').split('@')[0].split('-').slice(1).join('-'), name:d.name||'', teacherUid:cls?.teacherUid||d.teacherUid, className:cls?.name||'', teacherName:cls?.teacherName||''};
+    }
+    pendingStudent = null;
+    user = {uid:u.uid, cloud:true, role:'student', photo:null, ...prof};
+  }
+  await enterApp();
+  if(user.role==='student' && user.isNew) toast(`${user.name} 학생, 등록되었습니다! 다음에도 같은 학번·비밀번호로 들어오세요.`, 4000);
+}
+
+function pinHash(name, pin){ // 로컬 모드 프로필 잠금용 해시
+  let h1=0x811c9dc5, h2=0x01000193; const s='vocab3d|'+name+'|'+pin;
+  for(let i=0;i<s.length;i++){ h1=Math.imul(h1^s.charCodeAt(i),16777619); h2=Math.imul(h2^s.charCodeAt(i),2246822519); }
+  return (h1>>>0).toString(16)+(h2>>>0).toString(16);
+}
+$('#localBtn').onclick = async ()=>{
+  const n = $('#localName').value.trim(), pin = $('#localPin').value.trim();
+  if(!n){ $('#localName').focus(); toast('이름을 입력하세요'); return; }
+  if(!/^\d{4,12}$/.test(pin)){ $('#localPin').focus(); toast('비밀번호는 숫자 4~12자리로 입력하세요'); return; }
+  let pins = {}; try{ pins = JSON.parse(localStorage.getItem('vocab3d_pins')||'{}'); }catch(e){}
+  const h = pinHash(n, pin);
+  if(pins[n] && pins[n]!==h){ $('#localPin').value=''; $('#localPin').focus(); toast('비밀번호가 맞지 않습니다. 본인 기록은 본인만 열 수 있어요.', 3000); return; }
+  if(!pins[n]){ pins[n]=h; try{ localStorage.setItem('vocab3d_pins', JSON.stringify(pins)); }catch(e){} toast(`'${n}' 프로필을 만들었습니다. 비밀번호를 잊지 마세요!`, 3000); }
+  $('#localPin').value='';
+  user = {uid:'local_'+n, name:n, photo:null, cloud:false, role:'local'}; await enterApp();
+};
+$('#localPin').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#localBtn').click(); });
+$('#localName').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#localBtn').click(); });
+$('#logoutBtn').onclick = async ()=>{
+  if(user?.cloud){ await save(true); await fb.A.signOut(fb.auth); }
+  user = null; data = {prog:{},daily:{},best:0,games:0}; G = null; T = {classes:[], students:[], cur:null, loaded:false};
+  $('#sPin').value=''; $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+};
+async function enterApp(){
+  await loadUserData();
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  const label = user.role==='student' ? `${user.sid} ${user.name}${user.className?' · '+user.className:''}`
+              : user.role==='teacher' ? `${user.name} 선생님` : `${user.name} (로컬)`;
+  $('#uName').textContent = label;
+  if(user.photo){ $('#uPhoto').src = user.photo; $('#uPhoto').classList.remove('hidden'); } else $('#uPhoto').classList.add('hidden');
+  $('#teacherTabBtn').classList.toggle('hidden', user.role!=='teacher');
+  if(user.role==='student') save(true);   // 이름·반 정보 갱신
+  showTab(user.role==='teacher' ? 'teacher' : 'home');
+}
+
+/* =====================================================================
+   탭 / 설정
+   ===================================================================== */
+const opts = JSON.parse(localStorage.getItem('vocab3d_opts')||'null') || {mode:'ko', level:'0', count:'20', time:'15', sound:'1', tts:'1'};
+$$('.seg[data-opt]').forEach(seg=>{
+  const k = seg.dataset.opt;
+  seg.querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.v===opts[k]);
+    b.onclick = ()=>{ opts[k]=b.dataset.v; seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); localStorage.setItem('vocab3d_opts', JSON.stringify(opts)); renderHome(); };
+  });
+});
+function segPick(sel, cb){ const seg=$(sel); seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); cb(b.dataset.v); }); }
+
+$$('#tabs button').forEach(b=> b.onclick = ()=>showTab(b.dataset.tab));
+function showTab(t){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  ['teacher','home','words','stats','wrong','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden', x!==t));
+  ({teacher:()=>renderTeacher(), home:renderHome, words:renderWords, stats:renderStats, wrong:renderWrong, settings:renderSettings})[t]();
+}
+
+function poolFor(level){ return WORDS.filter(w => (level==='0' || String(w[2])===level) && !(getP(w[0])?.[5])); }
+
+function renderHome(){
+  const s = summary(); const pool = poolFor(opts.level);
+  $('#poolInfo').textContent = `출제 가능한 단어 ${pool.length.toLocaleString()}개 (완전 학습 단어 제외)`;
+  $('#homeTiles').innerHTML = [
+    ['전체 어휘', WORDS.length.toLocaleString(), '개'],
+    ['출제된 단어', s.seen.toLocaleString(), '개'],
+    ['3차 완전 학습', s.s3.toLocaleString(), '개'],
+    ['정답률', s.tot? Math.round(s.cor/s.tot*100):0, '%'],
+    ['최고 점수', data.best.toLocaleString(), '점'],
+  ].map(([k,v,u])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}<small> ${u}</small></div></div>`).join('');
+  const pct = s.s3/WORDS.length*100;
+  $('#homeBar').style.width = pct.toFixed(2)+'%';
+  $('#homeBarTxt').textContent = `완전 학습 진도 ${pct.toFixed(1)}% (${s.s3} / ${WORDS.length})`;
+}
+
+/* ---------- 전체 단어 ---------- */
+const wv = {q:'', lv:'0', st:'all', sort:'abc', page:0};
+const PAGE = 100;
+$('#wSearch').addEventListener('input', e=>{ wv.q=e.target.value.trim().toLowerCase(); wv.page=0; renderWords(); });
+segPick('#wLevel', v=>{wv.lv=v; wv.page=0; renderWords();});
+segPick('#wState', v=>{wv.st=v; wv.page=0; renderWords();});
+segPick('#wSort', v=>{wv.sort=v; wv.page=0; renderWords();});
+function starHTML(c){
+  if(!c) return '<span style="color:var(--ink3)">—</span>';
+  const n = Math.min(c,10);
+  return `<span class="stars" title="정답 ${c}회">${'★'.repeat(n)}${c>10?`<span class="n">+${c-10}</span>`:''}<span class="n">${c}</span></span>`;
+}
+function dots(k){ return `<span class="streak-dots" title="현재 연속 정답 ${k}회">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`; }
+function stateHTML(p){
+  if(p && p[5]) return '<span class="st m">🏆 완전 학습</span>';
+  if(p && p[0]) return `<span class="st p">학습 중${p[4]?` · 최고 ${Math.min(p[4],3)}차`:''}</span>`;
+  return '<span class="st n">미출제</span>';
+}
+function renderWords(){
+  let list = WORDS.map((w,i)=>({w,i,p:getP(w[0])}));
+  if(wv.lv!=='0') list = list.filter(x=>String(x.w[2])===wv.lv);
+  if(wv.st==='new') list = list.filter(x=>!x.p||!x.p[0]);
+  if(wv.st==='prog') list = list.filter(x=>x.p&&x.p[0]&&!x.p[5]);
+  if(wv.st==='done') list = list.filter(x=>x.p&&x.p[5]);
+  if(wv.q) list = list.filter(x=>x.w[0].toLowerCase().includes(wv.q) || x.w[1].includes(wv.q) || x.w[3].toLowerCase().includes(wv.q));
+  if(wv.sort==='star') list.sort((a,b)=>(b.p?.[1]||0)-(a.p?.[1]||0));
+  if(wv.sort==='wrong') list.sort((a,b)=>(b.p?.[2]||0)-(a.p?.[2]||0));
+  const pages = Math.max(1, Math.ceil(list.length/PAGE)); wv.page = Math.min(wv.page, pages-1);
+  const totalStars = list.reduce((a,x)=>a+(x.p?.[1]||0),0);
+  $('#wCount').textContent = `${list.length.toLocaleString()}개 단어 · 획득한 ★ 합계 ${totalStars.toLocaleString()}개`;
+  $('#wBody').innerHTML = list.slice(wv.page*PAGE, wv.page*PAGE+PAGE).map(({w,i,p})=>`<tr>
+    <td style="color:var(--ink3)">${i+1}</td>
+    <td><span class="w-en say" data-say="${esc(w[0])}" title="눌러서 발음 듣기">${esc(w[0])}</span>${w[4]?` <span class="w-alt">/ ${esc(w[4])}</span>`:''}${w[3]?`<div class="w-alt">(${esc(w[3])})</div>`:''}</td>
+    <td>${esc(w[1])}</td>
+    <td><span class="lv">${LV_NAME[w[2]]}</span></td>
+    <td>${starHTML(p?.[1]||0)}</td>
+    <td>${dots(p?.[3]||0)}</td>
+    <td>${stateHTML(p)}</td>
+    <td style="white-space:nowrap"><button class="icon-btn" data-say="${esc(w[0])}">🔊</button>${p&&p[5]?` <button class="icon-btn" data-relearn="${esc(w[0])}" title="다시 출제되도록">↺ 재학습</button>`:''}</td></tr>`).join('');
+  $('#wPager').innerHTML = pages>1 ? `<button class="btn" id="pgPrev" ${wv.page?'':'disabled'}>◀</button><span>${wv.page+1} / ${pages}</span><button class="btn" id="pgNext" ${wv.page<pages-1?'':'disabled'}>▶</button>` : '';
+  if(pages>1){ $('#pgPrev').onclick=()=>{wv.page--;renderWords();$('main').scrollTop=0;}; $('#pgNext').onclick=()=>{wv.page++;renderWords();$('main').scrollTop=0;}; }
+}
+document.addEventListener('click', e=>{
+  const s = e.target.closest('[data-say]'); if(s){ speak(s.dataset.say, true); }
+  const r = e.target.closest('[data-relearn]'); if(r){ const p=P(r.dataset.relearn); p[5]=0; p[3]=0; save(); renderWords(); toast(`'${r.dataset.relearn}' 다시 출제됩니다`); }
+});
+
+/* ---------- 오답 노트 ---------- */
+function wrongList(){ return WORDS.filter(w=>{const p=getP(w[0]); return p && p[2]>0 && !p[5];}).sort((a,b)=>getP(b[0])[2]-getP(a[0])[2]); }
+function renderWrong(){
+  const list = wrongList();
+  $('#wrongBody').innerHTML = list.length ? list.map(w=>{const p=getP(w[0]); return `<tr><td><span class="w-en say" data-say="${esc(w[0])}">${esc(w[0])}</span></td><td>${esc(w[1])}</td><td style="color:#ff9b9b">${p[2]}회</td><td>${starHTML(p[1])}</td><td>${dots(p[3])}</td><td><button class="icon-btn" data-say="${esc(w[0])}">🔊</button></td></tr>`}).join('')
+    : '<tr><td colspan="6" style="color:var(--ink2);padding:20px">오답 단어가 없습니다 👍</td></tr>';
+}
+$('#wrongPlayBtn').onclick = ()=>{ const l = wrongList(); if(!l.length){ toast('오답 단어가 없습니다'); return; } startGame(l.slice(0, 30)); };
+
+/* ---------- 내 기록 관리 (본인만 열람) ---------- */
+function renderSettings(){
+  const s = summary();
+  const B = s=>`<b style="color:var(--ink)">${s}</b>`;
+  $('#privacyBody').innerHTML = (user.role==='student'
+    ? `${B(esc(user.sid+' '+user.name))} 학생의 기록은 클라우드에 저장되어 어느 기기에서든 같은 학번·비밀번호로 이어서 학습할 수 있습니다. 기록은 ${B('본인')}과 ${B(esc((user.teacherName||'담당')+' 선생님'))}(${esc(user.className||'')} 담당)만 볼 수 있고, 다른 학생은 볼 수 없습니다. 순위표는 없습니다.<br>비밀번호를 잊었다면 선생님께 말씀드리세요.`
+    : user.role==='teacher'
+    ? `선생님의 게임 기록은 본인만 볼 수 있습니다. 학생 기록은 ${B('선생님이 만든 반의 QR로 들어온 학생')}만 <b>👩‍🏫 우리 반</b> 탭에 보이며, 학생끼리는 서로의 기록을 볼 수 없습니다.`
+    : `<b style="color:var(--ink)">${esc(user.name)}</b> 님의 기록은 이 기기의 브라우저에만 저장되며, 처음 정한 <b style="color:var(--ink)">비밀번호</b>를 입력해야만 열립니다. 같은 기기를 쓰는 다른 학생은 볼 수 없습니다.`)
+    + `<div style="margin-top:8px">현재 기록: 출제 ${s.seen}개 · 정답 ★ ${s.cor}개 · 완전 학습 ${s.s3}개</div>`
+    + `<div style="margin-top:4px">공용 컴퓨터에서는 학습이 끝나면 꼭 <b style="color:var(--ink)">로그아웃</b>하세요.</div>`;
+}
+$('#exportBtn').onclick = ()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download=`어휘학습기록_${user.name}_${today()}.json`; a.click(); };
+$('#importBtn').onclick = ()=>$('#importFile').click();
+$('#importFile').onchange = async e=>{ const f=e.target.files[0]; if(!f) return; try{ data = mergeData(data, JSON.parse(await f.text())); save(true); toast('기록을 합쳤습니다'); renderHome(); }catch(err){ toast('파일 오류: '+err.message); } };
+$('#resetBtn').onclick = ()=>{ confirmBox('학습 기록을 모두 지울까요? 되돌릴 수 없습니다.', ()=>{ data={prog:{},daily:{},best:0,games:0}; save(true); toast('초기화했습니다'); renderSettings(); }); };
+function confirmBox(msg, ok){
+  $('#modalRoot').innerHTML = `<div class="modal"><div class="box"><h2>확인</h2><p>${esc(msg)}</p><div class="btns"><button class="btn" id="cNo">취소</button><button class="btn primary" id="cYes">확인</button></div></div></div>`;
+  $('#cNo').onclick=()=>$('#modalRoot').innerHTML=''; $('#cYes').onclick=()=>{ $('#modalRoot').innerHTML=''; ok(); };
+}
+
+/* =====================================================================
+   그래프 (SVG, 툴팁 포함)
+   ===================================================================== */
+const SC = ['var(--s1)','var(--s2)','var(--s3)'];
+const SCHEX = ['#1b64be','#338ced','#84b9f3'];
+function tipper(box){
+  let t = box.querySelector('.tip'); if(!t){ t=document.createElement('div'); t.className='tip hidden'; box.appendChild(t); }
+  return { show(html, x, y){ t.innerHTML=html; t.classList.remove('hidden'); const bw=box.clientWidth; const tw=t.offsetWidth; t.style.left=Math.min(Math.max(0,x+14), bw-tw)+'px'; t.style.top=Math.max(0,y-10)+'px'; }, hide(){ t.classList.add('hidden'); } };
+}
+function stageCounts(){
+  const rows = [1,2,3,0].map(lv=>{ const ws = lv? WORDS.filter(w=>w[2]===lv) : WORDS; const r={lv, total:ws.length, s:[0,0,0], dist:[0,0,0,0]};
+    for(const w of ws){ const p=getP(w[0]); const m = p? (p[5]?3:Math.min(p[4],3)) : 0; for(let k=1;k<=m;k++) r.s[k-1]++; r.dist[m]++; } return r; });
+  return rows;
+}
+function renderStats(){
+  const s = summary(); const days = Object.keys(data.daily).length;
+  $('#statTiles').innerHTML = [
+    ['1차 달성', s.s1], ['2차 달성', s.s2], ['3차 완전 학습', s.s3], ['누적 정답 ★', s.cor], ['정답률', (s.tot?Math.round(s.cor/s.tot*100):0)+'%'], ['학습한 날', days+'일'],
+  ].map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${typeof v==='number'?v.toLocaleString():v}</div></div>`).join('');
+  const rows = stageCounts();
+  drawGrouped($('#chartStage'), rows);
+  $('#tableStage').innerHTML = `<table class="data"><tr><th>수준</th><th>전체</th><th>1차</th><th>2차</th><th>3차</th></tr>${rows.map(r=>`<tr><td>${r.lv?LV_NAME[r.lv]:'전체'}</td><td>${r.total}</td><td>${r.s[0]}</td><td>${r.s[1]}</td><td>${r.s[2]}</td></tr>`).join('')}</table>`;
+  drawDist($('#chartDist'), rows);
+  drawDaily($('#chartDaily'));
+}
+function niceMax(v){ const raw=Math.max(1,v)/4; const p=Math.pow(10,Math.floor(Math.log10(raw))); const n=raw/p; const step=Math.max(1,(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p); return Math.ceil(step)*4; }
+function drawGrouped(box, rows){
+  const W=900,H=300,ml=48,mr=10,mt=14,mb=34; const pw=W-ml-mr, ph=H-mt-mb;
+  const max = niceMax(Math.max(1,...rows.map(r=>r.s[0]))); const gw = pw/rows.length; const bw=Math.min(46,(gw-40)/3);
+  let g=''; for(let i=0;i<=4;i++){ const y=mt+ph-ph*i/4; g+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#2a3445" stroke-width="1"/><text x="${ml-8}" y="${y+4}" text-anchor="end" fill="#9aa7ba" font-size="12">${Math.round(max*i/4).toLocaleString()}</text>`; }
+  let bars=''; rows.forEach((r,gi)=>{ const cx = ml+gw*gi+gw/2; const x0 = cx-(bw*3+4)/2;
+    r.s.forEach((v,k)=>{ const h = ph*v/max; const x=x0+k*(bw+2); const y=mt+ph-h;
+      bars += `<path d="${roundTop(x,y,bw,h,4)}" fill="${SCHEX[k]}"/>`;
+      bars += `<rect x="${x-2}" y="${mt}" width="${bw+4}" height="${ph}" fill="transparent" data-tip="${r.lv?LV_NAME[r.lv]:'전체'}|${k+1}차|${v}|${r.total}"/>`;
+      if(v>0) bars += `<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" fill="#e8edf5" font-size="11">${v}</text>`; });
+    bars += `<text x="${cx}" y="${H-12}" text-anchor="middle" fill="#e8edf5" font-size="13" font-weight="600">${r.lv?LV_NAME[r.lv]:'전체'} <tspan fill="#9aa7ba" font-weight="400">(${r.total})</tspan></text>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" stroke="#6b778a"/>${bars}</svg>`;
+  hookTips(box, d=>{ const [lv,st,v,t]=d.split('|'); return `<b>${lv} · ${st}</b>${Number(v).toLocaleString()}개 / ${Number(t).toLocaleString()}개 (${(v/t*100).toFixed(1)}%)`; });
+}
+function roundTop(x,y,w,h,r){ if(h<=0) return ''; r=Math.min(r,h,w/2); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function hookTips(box, fmt){
+  const tp = tipper(box);
+  box.querySelectorAll('[data-tip]').forEach(el=>{
+    el.addEventListener('mousemove', e=>{ const r=box.getBoundingClientRect(); tp.show(fmt(el.dataset.tip), e.clientX-r.left, e.clientY-r.top); });
+    el.addEventListener('mouseleave', ()=>tp.hide());
+  });
+}
+function drawDist(box, rows){
+  const W=900, rowH=34, mt=6, ml=60, mr=90; const H=mt+rows.length*rowH+4; const pw=W-ml-mr;
+  const cols=['#3a4352',...SCHEX]; const names=['미출제·미정답','1차','2차','3차'];
+  let s='';
+  rows.forEach((r,i)=>{ const y=mt+i*rowH; let x=ml;
+    s+=`<text x="${ml-8}" y="${y+18}" text-anchor="end" fill="#e8edf5" font-size="13">${r.lv?LV_NAME[r.lv]:'전체'}</text>`;
+    r.dist.forEach((v,k)=>{ const w=pw*v/r.total; if(w>0){ s+=`<rect x="${x+ (k?1:0)}" y="${y+4}" width="${Math.max(0,w-(k?1:0)-1)}" height="22" rx="3" fill="${cols[k]}" data-tip="${r.lv?LV_NAME[r.lv]:'전체'}|${names[k]}|${v}|${r.total}"/>`; } x+=w; });
+    s+=`<text x="${W-mr+8}" y="${y+19}" fill="#9aa7ba" font-size="12">3차 ${(r.dist[3]/r.total*100).toFixed(1)}%</text>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  hookTips(box, d=>{ const [lv,st,v,t]=d.split('|'); return `<b>${lv} · ${st}</b>${Number(v).toLocaleString()}개 (${(v/t*100).toFixed(1)}%)`; });
+}
+function drawDaily(box){
+  const dates = Object.keys(data.daily).sort();
+  if(!dates.length){ box.innerHTML = '<p style="color:var(--ink2)">아직 학습 기록이 없습니다. 게임을 한 판 해 보세요!</p>'; $('#tableDaily').innerHTML=''; return; }
+  const W=900,H=280,ml=48,mr=16,mt=14,mb=34; const pw=W-ml-mr, ph=H-mt-mb;
+  const vals = dates.map(d=>[data.daily[d].s1||0,data.daily[d].s2||0,data.daily[d].s3||0]);
+  const max = niceMax(Math.max(1,...vals.map(v=>v[0])));
+  const X = i => dates.length===1 ? ml+pw/2 : ml + pw*i/(dates.length-1);
+  const Y = v => mt+ph-ph*v/max;
+  let g=''; for(let i=0;i<=4;i++){ const y=mt+ph-ph*i/4; g+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#2a3445"/><text x="${ml-8}" y="${y+4}" text-anchor="end" fill="#9aa7ba" font-size="12">${Math.round(max*i/4)}</text>`; }
+  const step = Math.ceil(dates.length/8);
+  dates.forEach((d,i)=>{ if(i%step===0||i===dates.length-1) g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" fill="#9aa7ba" font-size="12">${d.slice(5)}</text>`; });
+  let lines=''; [0,1,2].forEach(k=>{ lines+=`<polyline fill="none" stroke="${SCHEX[k]}" stroke-width="2" stroke-linejoin="round" points="${vals.map((v,i)=>X(i)+','+Y(v[k])).join(' ')}"/>`;
+    if(dates.length<=31) vals.forEach((v,i)=>lines+=`<circle cx="${X(i)}" cy="${Y(v[k])}" r="4" fill="${SCHEX[k]}" stroke="#141a24" stroke-width="2"/>`); });
+  const last=vals[vals.length-1]; [0,1,2].forEach(k=>{ lines+=`<text x="${X(dates.length-1)-6}" y="${Y(last[k])-8}" text-anchor="end" fill="#e8edf5" font-size="11">${k+1}차 ${last[k]}</text>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" stroke="#6b778a"/>${lines}<line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ph}" stroke="#9aa7ba" stroke-dasharray="3 3" visibility="hidden"/><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="transparent" id="hit"/></svg>`;
+  const svg=box.querySelector('svg'), hit=box.querySelector('#hit'), xh=box.querySelector('#xh'), tp=tipper(box);
+  hit.addEventListener('mousemove', e=>{ const r=svg.getBoundingClientRect(); const sx=(e.clientX-r.left)*W/r.width; let i=dates.length===1?0:Math.round((sx-ml)/pw*(dates.length-1)); i=Math.max(0,Math.min(dates.length-1,i));
+    xh.setAttribute('x1',X(i)); xh.setAttribute('x2',X(i)); xh.setAttribute('visibility','visible'); const dd=data.daily[dates[i]];
+    tp.show(`<b>${dates[i]}</b>${[0,1,2].map(k=>`<div><i style="background:${SCHEX[k]}"></i>${k+1}차 누적 ${vals[i][k]}</div>`).join('')}<div style="color:#9aa7ba;margin-top:4px">푼 문제 ${dd.q||0} · 정답 ${dd.c||0}</div>`, X(i)*r.width/W, e.clientY-r.top); });
+  hit.addEventListener('mouseleave', ()=>{ xh.setAttribute('visibility','hidden'); tp.hide(); });
+  $('#tableDaily').innerHTML = `<table class="data"><tr><th>날짜</th><th>푼 문제</th><th>정답</th><th>1차 누적</th><th>2차 누적</th><th>3차 누적</th></tr>${dates.slice().reverse().map(d=>{const v=data.daily[d];return `<tr><td>${d}</td><td>${v.q||0}</td><td>${v.c||0}</td><td>${v.s1||0}</td><td>${v.s2||0}</td><td>${v.s3||0}</td></tr>`}).join('')}</table>`;
+}
+
+/* =====================================================================
+   사운드 & 발음
+   ===================================================================== */
+let AC = null;
+function ac(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
+function noise(dur, f0, f1, vol=0.5){
+  if(opts.sound!=='1') return; const a=ac(); const n=a.sampleRate*dur; const buf=a.createBuffer(1,n,a.sampleRate); const d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+  const src=a.createBufferSource(); src.buffer=buf; const f=a.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(f0,a.currentTime); f.frequency.exponentialRampToValueAtTime(f1,a.currentTime+dur);
+  const g=a.createGain(); g.gain.value=vol; src.connect(f).connect(g).connect(a.destination); src.start();
+}
+function tone(freq, dur, type='sine', vol=0.2, delay=0, slide=0){
+  if(opts.sound!=='1') return; const a=ac(); const o=a.createOscillator(); const g=a.createGain(); const t=a.currentTime+delay;
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur);
+}
+const SFX = {
+  shot(){ noise(0.35, 3000, 300, 0.35); tone(900,0.25,'sawtooth',0.06,0,200); },
+  boom(){ noise(1.4, 1800, 60, 0.9); tone(70,0.8,'sine',0.6,0,30); },
+  ok(){ [660,880,1320].forEach((f,i)=>tone(f,0.18,'triangle',0.15,0.08*i)); },
+  miss(){ tone(220,0.35,'square',0.12,0,110); noise(0.25,1200,400,0.25); },
+  tick(){ tone(1200,0.05,'square',0.05); }
+};
+function speak(word, force=false){
+  if(!force && opts.tts!=='1') return; if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=0.9;
+  const v = speechSynthesis.getVoices().find(v=>v.lang.startsWith('en-US')); if(v) u.voice=v; speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   3D 게임
+   ===================================================================== */
+let R=null, scene, camera, clock, launcher, ground, sea, clouds=[];
+const enemies = [];     // {group, type, label, el, opt, alive, base, phase}
+const fx = [];          // 업데이트 함수 목록
+let shake = 0;
+let G = null;           // 게임 상태
+
+function initThree(){
+  if(R) return;
+  R = new THREE.WebGLRenderer({antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  $('#stage').appendChild(R.domElement);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x8fb8de); scene.fog = new THREE.Fog(0x9fc3e3, 60, 180);
+  camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
+  camera.position.set(0, 7, 24); camera.lookAt(0, 4.5, -10);
+  clock = new THREE.Clock();
+
+  scene.add(new THREE.HemisphereLight(0xdfefff, 0x4a5a3a, 0.9));
+  const sun = new THREE.DirectionalLight(0xfff2d8, 1.6); sun.position.set(-30, 50, 25); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:150}); scene.add(sun);
+
+  // 하늘 돔 (그라디언트)
+  const skyGeo = new THREE.SphereGeometry(300, 32, 16);
+  const skyMat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false, uniforms:{}, vertexShader:`varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`varying vec3 p; void main(){ float h=clamp(p.y,0.,1.); vec3 c=mix(vec3(.75,.85,.95),vec3(.22,.45,.78),pow(h,.6)); gl_FragColor=vec4(c,1.); }`});
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+  // 육지 (기복 있는 지형)
+  const gg = new THREE.PlaneGeometry(220, 70, 110, 35); gg.rotateX(-Math.PI/2);
+  const pos = gg.attributes.position; const col = [];
+  for(let i=0;i<pos.count;i++){ const x=pos.getX(i), z=pos.getZ(i); let h = Math.sin(x*0.12)*0.5+Math.cos(z*0.2+x*0.05)*0.4;
+    if(Math.abs(x)>40) h += (Math.abs(x)-40)*0.25; if(z>8 && Math.abs(x)>14) h+= (z-8)*0.12;
+    if(z<-28) h -= (z+28)*0.5*-1 + 0.0; pos.setY(i, h); const c = new THREE.Color().setHSL(0.27+Math.random()*0.03, 0.45, 0.30+h*0.02+Math.random()*0.04); col.push(c.r,c.g,c.b); }
+  gg.setAttribute('color', new THREE.Float32BufferAttribute(col,3)); gg.computeVertexNormals();
+  ground = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({vertexColors:true})); ground.position.z = 5; ground.receiveShadow = true; scene.add(ground);
+  // 해변
+  const beach = new THREE.Mesh(new THREE.PlaneGeometry(220, 6), new THREE.MeshLambertMaterial({color:0xd8c48e})); beach.rotation.x=-Math.PI/2; beach.position.set(0,0.05,-31); scene.add(beach);
+  // 바다
+  const sg = new THREE.PlaneGeometry(400, 160, 80, 40); sg.rotateX(-Math.PI/2);
+  sea = new THREE.Mesh(sg, new THREE.MeshPhongMaterial({color:0x1d5f9a, shininess:90, specular:0x88bbff, flatShading:true, transparent:true, opacity:0.95}));
+  sea.position.set(0,-0.3,-112); sea.receiveShadow = true; scene.add(sea); sea.userData.base = Float32Array.from(sg.attributes.position.array);
+
+  // 나무, 바위
+  const treeMat = new THREE.MeshLambertMaterial({color:0x2f6b33}), trunkMat = new THREE.MeshLambertMaterial({color:0x6b4a2b});
+  for(let i=0;i<70;i++){ const x=(Math.random()-.5)*150, z=-26+Math.random()*44; if(Math.abs(x)<16 && z>-12) continue;
+    const t=new THREE.Group(); const tr=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1,6),trunkMat); tr.position.y=.5; const cn=new THREE.Mesh(new THREE.ConeGeometry(.9+Math.random()*.5,2.4+Math.random(),7),treeMat); cn.position.y=2; cn.castShadow=true; t.add(tr,cn); t.position.set(x,0,z); scene.add(t); }
+  // 구름
+  const cMat = new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.9});
+  for(let i=0;i<14;i++){ const c=new THREE.Group(); for(let j=0;j<5;j++){ const s=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*2,10,8),cMat); s.position.set(j*2.5-5,Math.random()*1.2,Math.random()*2); s.scale.y=.6; c.add(s); }
+    c.position.set((Math.random()-.5)*200, 26+Math.random()*16, -60-Math.random()*80); scene.add(c); clouds.push(c); }
+
+  // 아군 미사일 발사대
+  launcher = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.6,1,16), new THREE.MeshStandardMaterial({color:0x4b5a3c, roughness:.8}));
+  const turret = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,2.6), new THREE.MeshStandardMaterial({color:0x5b6b48,roughness:.7}));
+  for(let i=0;i<4;i++){ const tube=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2.8,10), new THREE.MeshStandardMaterial({color:0x2c3324,metalness:.4,roughness:.5})); tube.rotation.x=Math.PI/2; tube.position.set((i%2-.5)*.75, .8+Math.floor(i/2)*.6, -.6); turret.add(tube); }
+  turret.add(box); turret.position.y=1.1; base.castShadow=box.castShadow=true; launcher.add(base, turret); launcher.userData.turret = turret;
+  launcher.position.set(0,0.3,12); launcher.scale.setScalar(.75); scene.add(launcher);
+
+  addEventListener('resize', resize); resize();
+  R.domElement.addEventListener('pointerdown', onCanvasClick);
+  R.domElement.addEventListener('pointermove', e=>{ const c=$('#cross'); c.style.display='block'; c.style.left=e.clientX+'px'; c.style.top=e.clientY+'px'; aimAt(e); });
+  R.setAnimationLoop(loop);
+}
+function resize(){ if(!R) return; const w=innerWidth, h=innerHeight; R.setSize(w,h); camera.aspect=w/h; camera.fov = w<h? 75:55; camera.updateProjectionMatrix(); }
+
+/* ---------- 적군 모델 ---------- */
+function mat(c, m=.3, r=.6){ return new THREE.MeshStandardMaterial({color:c, metalness:m, roughness:r}); }
+function makePlane(){
+  const g = new THREE.Group(); const body=mat(0x8a2b2b,.4,.45), dark=mat(0x2b2b2b,.5,.5), glass=new THREE.MeshStandardMaterial({color:0x99ddff,metalness:.9,roughness:.1});
+  const fus = new THREE.Mesh(new THREE.CylinderGeometry(.55,.35,5,12), body); fus.rotation.z=Math.PI/2; g.add(fus);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.55,1.2,12), dark); nose.rotation.z=-Math.PI/2; nose.position.x=3.1; g.add(nose);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,6.4), body); wing.position.x=.3; g.add(wing);
+  const tailW = new THREE.Mesh(new THREE.BoxGeometry(.9,.1,2.4), body); tailW.position.x=-2.2; g.add(tailW);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.9,1.2,.1), body); fin.position.set(-2.2,.6,0); g.add(fin);
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(.45,12,8,0,Math.PI*2,0,Math.PI/2), glass); cockpit.position.set(1.2,.35,0); cockpit.scale.x=1.8; g.add(cockpit);
+  const prop = new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,.25), dark); prop.position.x=3.7; g.add(prop); g.userData.prop = prop;
+  [-1.8,1.8].forEach(z=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.4,8),dark); m.rotation.z=Math.PI/2; m.position.set(.4,-.25,z); g.add(m); });
+  // 국적 표시
+  [-2.4,2.4].forEach(z=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(.4,16), mat(0x111111)); d.rotation.x=-Math.PI/2; d.position.set(.3,.07,z); g.add(d); });
+  g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  return g;
+}
+function makeTank(){
+  const g = new THREE.Group(); const body=mat(0x5a5a3c,.3,.8), dark=mat(0x252520,.4,.7);
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4,1,2.6), body); hull.position.y=.9; g.add(hull);
+  const front = new THREE.Mesh(new THREE.BoxGeometry(.8,.6,2.6), body); front.position.set(2.3,.75,0); front.rotation.z=.6; g.add(front);
+  [-1.45,1.45].forEach(z=>{ const tr=new THREE.Mesh(new THREE.BoxGeometry(4.8,.9,.7), dark); tr.position.set(0,.45,z); g.add(tr);
+    for(let i=0;i<5;i++){ const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.75,12), mat(0x3a3a30)); w.rotation.x=Math.PI/2; w.position.set(-1.8+i*.9,.42,z); g.add(w);} });
+  const tur = new THREE.Group(); const top=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.8,10), body); tur.add(top);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,3.6,10), dark); barrel.rotation.z=Math.PI/2; barrel.position.x=2.1; tur.add(barrel);
+  const hatch = new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,10), dark); hatch.position.set(-.3,.5,0); tur.add(hatch);
+  tur.position.y=1.8; g.add(tur); g.userData.turret = tur;
+  g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  return g;
+}
+function makeShip(){
+  const g = new THREE.Group(); const hullM=mat(0x55606b,.4,.6), deck=mat(0x8a8f96,.3,.7), dark=mat(0x2a3038,.5,.6);
+  const shape = new THREE.Shape(); shape.moveTo(-5,0); shape.lineTo(4,0); shape.lineTo(6.5,1.2); shape.lineTo(-5.4,1.2); shape.lineTo(-5,0);
+  const hg = new THREE.ExtrudeGeometry(shape,{depth:2.6,bevelEnabled:false}); hg.translate(0,0,-1.3);
+  const hull = new THREE.Mesh(hg, hullM); g.add(hull);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(11,.2,2.7), mat(0x8a2020)); stripe.position.set(.2,.1,0); g.add(stripe);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(11.5,.15,2.5), deck); d.position.set(.4,1.25,0); g.add(d);
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.4,1.6,1.9), deck); bridge.position.set(-1.2,2.1,0); g.add(bridge);
+  const br2 = new THREE.Mesh(new THREE.BoxGeometry(1.5,.9,1.6), deck); br2.position.set(-1.2,3.3,0); g.add(br2);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.6,6), dark); mast.position.set(-1.2,4.9,0); g.add(mast);
+  const stack = new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,1.6,10), dark); stack.position.set(-3.2,2.1,0); g.add(stack);
+  const gun = new THREE.Group(); const gb=new THREE.Mesh(new THREE.BoxGeometry(1.1,.6,1.1),deck); const gbar=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1.8,8),dark); gbar.rotation.z=Math.PI/2; gbar.position.x=1; gun.add(gb,gbar); gun.position.set(3,1.65,0); g.add(gun); g.userData.turret=gun;
+  g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  return g;
+}
+const KIND = { plane:{name:'적 전투기', make:makePlane}, tank:{name:'적 탱크', make:makeTank}, ship:{name:'적 함선', make:makeShip} };
+// 슬롯 위치: x좌표 3개 × 종류별 위치
+function placeFor(type, x){
+  if(type==='plane') return new THREE.Vector3(x, 8.6+Math.random()*0.8, -10);
+  if(type==='tank')  return new THREE.Vector3(x, 0.1, -6);
+  return new THREE.Vector3(x*1.6, 0, -44);
+}
+function clearEnemies(){ enemies.forEach(e=>{ scene.remove(e.group); e.el.remove(); }); enemies.length=0; }
+function spawnEnemies(options){
+  clearEnemies();
+  const types = shuffle(['plane','tank','ship']); const sp = camera.aspect>=1.3 ? 11 : Math.max(5.2, 11*camera.aspect/1.3); const xs = [-sp, 0, sp];
+  options.forEach((opt,i)=>{
+    const type = types[i]; const g = KIND[type].make(); const p = placeFor(type, xs[i]);
+    if(type==='ship') g.scale.setScalar(1.25);
+    g.position.copy(p); g.rotation.y = type==='plane'? Math.PI/2 + (xs[i]<0? -.4 : xs[i]>0? .4:0) * 0 : (Math.random()<.5?0:Math.PI);
+    if(type==='plane'){ g.rotation.y = Math.PI/2; }
+    // 등장 애니메이션 (멀리서)
+    const from = p.clone(); if(type==='plane') from.add(new THREE.Vector3(0,6,-60)); else if(type==='tank') from.add(new THREE.Vector3(0,0,-18)); else from.add(new THREE.Vector3(30*(i-1||1),0,0));
+    g.position.copy(from); scene.add(g);
+    const el = document.createElement('div'); el.className='tlabel'+(type==='plane'?' below':'');
+    el.innerHTML = `<span class="num">${i+1}</span>${esc(opt.text)}<span class="kind">${KIND[type].name}</span>`;
+    el.onpointerdown = ev=>{ ev.stopPropagation(); fire(i); };
+    $('#labels').appendChild(el);
+    enemies.push({group:g, type, el, opt, alive:true, base:p, from, born:clock.elapsedTime, phase:Math.random()*6, idx:i});
+  });
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- 메인 루프 ---------- */
+const tmpV = new THREE.Vector3();
+function loop(){
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  // 바다 물결
+  if(sea){ const pa=sea.geometry.attributes.position, b=sea.userData.base; for(let i=0;i<pa.count;i++){ const x=b[i*3], z=b[i*3+2]; pa.setY(i, Math.sin(x*.15+t*1.3)*.35+Math.cos(z*.2+t)*.3); } pa.needsUpdate=true; }
+  clouds.forEach(c=>{ c.position.x += dt*1.2; if(c.position.x>110) c.position.x=-110; });
+  // 적군 움직임
+  for(const e of enemies){
+    if(!e.alive) continue; const g=e.group; const age = t-e.born; const k = Math.min(1, age/1.4); const ease = 1-Math.pow(1-k,3);
+    const target = e.base.clone();
+    if(e.type==='plane'){ target.x += Math.sin(t*.8+e.phase)*2.2; target.y += Math.sin(t*1.6+e.phase)*.5; g.rotation.x = Math.cos(t*.8+e.phase)*.35; g.userData.prop.rotation.x += dt*40; g.rotation.y = Math.PI/2; }
+    else if(e.type==='tank'){ target.x += Math.sin(t*.5+e.phase)*1.5; g.userData.turret.rotation.y = Math.PI + Math.sin(t*.7+e.phase)*.5 - g.rotation.y; g.rotation.y = Math.PI/2 + Math.cos(t*.5+e.phase)*.15 ; }
+    else { target.y = Math.sin(t*1.2+e.phase)*.25; g.rotation.z = Math.sin(t*1.1+e.phase)*.05; g.rotation.x = Math.cos(t*.9+e.phase)*.03; g.rotation.y = Math.PI/2*0 + .25*Math.sign(e.base.x||1); target.x += Math.sin(t*.25+e.phase)*2; }
+    g.position.lerpVectors(e.from, target, ease); if(k>=1) g.position.copy(target);
+  }
+  // 라벨 위치
+  const W=innerWidth, H=innerHeight;
+  const boxes = enemies.map(e=>{
+    const top = e.type==='plane'? -1.6 : e.type==='tank'? 3.4 : 7.5;
+    tmpV.copy(e.group.position); tmpV.y += top; tmpV.project(camera);
+    const w = e.el.offsetWidth, h = e.el.offsetHeight; let x = (tmpV.x+1)/2*W, y = (1-tmpV.y)/2*H;
+    if(e.type!=='plane') y -= h;            // 비행기 라벨은 아래, 나머지는 위
+    x = Math.max(w/2+4, Math.min(W-w/2-4, x));
+    return {e, x, y, w, h};
+  }).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<boxes.length;i++) for(let j=0;j<i;j++){ const A=boxes[j], B=boxes[i];   // 라벨 겹침 해소
+    if(Math.abs(A.x-B.x) < (A.w+B.w)/2+6 && B.y < A.y+A.h+6) B.y = A.y+A.h+6; }
+  for(const b of boxes){ b.e.el.style.left = b.x+'px'; b.e.el.style.top = b.y+'px'; }
+  for(let i=fx.length-1;i>=0;i--){ if(fx[i](dt,t)===false) fx.splice(i,1); }
+  // 카메라 흔들림
+  camera.position.set(0 + (Math.random()-.5)*shake, 7 + (Math.random()-.5)*shake, 24); camera.lookAt(0,4.5,-10); shake = Math.max(0, shake - dt*3);
+  if(G && G.timeLimit && G.state==='ask'){ const left = G.deadline - performance.now(); $('#qTimer').style.width = Math.max(0,left/(G.timeLimit*1000)*100)+'%';
+    if(left<=3000 && Math.ceil(left/1000)!==G.lastTick){ G.lastTick=Math.ceil(left/1000); SFX.tick(); }
+    if(left<=0) timeout(); }
+  R.render(scene, camera);
+}
+
+/* ---------- 조준 & 발사 ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pickEnemy(e){
+  mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(enemies.filter(x=>x.alive).map(x=>x.group), true);
+  if(!hits.length) return -1; let o = hits[0].object; while(o.parent && !enemies.find(x=>x.group===o)) o=o.parent; return enemies.findIndex(x=>x.group===o);
+}
+function aimAt(e){ if(!launcher) return; mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); const tur=launcher.userData.turret; tur.rotation.y = -mouse.x*0.9; tur.rotation.x = Math.max(-.5, Math.min(.2, -mouse.y*.4 - .15)); }
+function onCanvasClick(e){ if(!G || G.state!=='ask') return; const i = pickEnemy(e); if(i>=0) fire(i); }
+function aimTurretAt(pos){ const tur=launcher.userData.turret; const d = pos.clone().sub(launcher.position); tur.rotation.y = Math.atan2(-d.x, -d.z); tur.rotation.x = -Math.atan2(d.y, Math.hypot(d.x,d.z))*.6; }
+
+function fire(i){
+  if(!G || G.state!=='ask') return; const e = enemies[i]; if(!e) return;
+  G.state = 'fly'; const correct = e.opt.correct;
+  if(G.qs[G.i].mode==='en') speak(e.opt.w[0], true);   // 영단어 보기를 누르면 그 단어 발음
+  aimTurretAt(e.group.position);
+  SFX.shot();
+  const m = new THREE.Group();
+  const bodyM = new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,1.4,8), mat(0xdddddd,.6,.3)); const tip = new THREE.Mesh(new THREE.ConeGeometry(.18,.5,8), mat(0xcc2222)); tip.position.y=.95;
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(.16,.8,8), new THREE.MeshBasicMaterial({color:0xffaa33})); flame.position.y=-1.1; flame.rotation.x=Math.PI;
+  m.add(bodyM,tip,flame); scene.add(m);
+  const start = launcher.position.clone().add(new THREE.Vector3(0,1.8,-1.2));
+  const dur = e.type==='ship'? 0.95 : 0.7; let tt=0; const prev=new THREE.Vector3();
+  fx.push((dt)=>{
+    tt += dt/dur; const end = e.group.position.clone().add(new THREE.Vector3(0, e.type==='ship'?2:0.8, 0));
+    const ctrl = start.clone().lerp(end,.5).add(new THREE.Vector3(0, 8, 0));
+    const k=Math.min(1,tt); const a=start.clone().lerp(ctrl,k), b=ctrl.clone().lerp(end,k); prev.copy(m.position); m.position.copy(a.lerp(b,k));
+    const dir = m.position.clone().sub(prev); if(dir.lengthSq()>1e-6){ m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize()); }
+    if(Math.random()<.6) smokePuff(m.position, 0.25);
+    if(k>=1){ scene.remove(m); impact(i, correct); return false; }
+  });
+}
+function smokePuff(p, size){
+  const s = new THREE.Mesh(new THREE.SphereGeometry(size,6,5), new THREE.MeshBasicMaterial({color:0xcccccc, transparent:true, opacity:.55, depthWrite:false}));
+  s.position.copy(p); scene.add(s); let life=0;
+  fx.push(dt=>{ life+=dt; s.scale.setScalar(1+life*1.5); s.material.opacity = .45*(1-life/0.9); s.position.y+=dt*.6; if(life>=.9){ scene.remove(s); s.geometry.dispose(); return false; } });
+}
+function explode(pos, big=true){
+  const n = big? 260 : 50; const geo = new THREE.BufferGeometry(); const P=new Float32Array(n*3), V=[], C=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ P.set([pos.x,pos.y,pos.z], i*3); const v=new THREE.Vector3(Math.random()-.5, Math.random()*.9, Math.random()-.5).normalize().multiplyScalar((big?14:6)*(.3+Math.random())); V.push(v);
+    const c=new THREE.Color().setHSL(.02+Math.random()*.1, 1, .5+Math.random()*.3); C.set([c.r,c.g,c.b], i*3); }
+  geo.setAttribute('position', new THREE.BufferAttribute(P,3)); geo.setAttribute('color', new THREE.BufferAttribute(C,3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({size: big?.9:.4, vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+  scene.add(pts);
+  const fire = new THREE.Mesh(new THREE.SphereGeometry(1,20,14), new THREE.MeshBasicMaterial({color:0xffcc55, transparent:true, opacity:1, blending:THREE.AdditiveBlending, depthWrite:false}));
+  fire.position.copy(pos); scene.add(fire);
+  const light = new THREE.PointLight(0xffaa44, big?60:15, 40, 1.5); light.position.copy(pos); scene.add(light);
+  let life=0; const L = big? 1.6 : .6;
+  fx.push(dt=>{ life+=dt; const pa=geo.attributes.position;
+    for(let i=0;i<n;i++){ V[i].y -= 12*dt; pa.array[i*3]+=V[i].x*dt; pa.array[i*3+1]+=V[i].y*dt; pa.array[i*3+2]+=V[i].z*dt; } pa.needsUpdate=true;
+    pts.material.opacity = 1-life/L; fire.scale.setScalar((big?5:1.5)*Math.min(1,life*4)+life*2); fire.material.opacity = Math.max(0,1-life*1.6); fire.material.color.setHSL(.1-life*.06,1,.6-life*.2);
+    light.intensity = (big?60:15)*Math.max(0,1-life*2);
+    if(life>=L){ scene.remove(pts,fire,light); geo.dispose(); return false; } });
+  if(big){ for(let i=0;i<6;i++) setTimeout(()=>smokePuff(pos.clone().add(new THREE.Vector3((Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3)), 1.4), i*80); }
+}
+function debris(e){
+  const g=e.group; const parts=[]; g.updateMatrixWorld(true);
+  g.traverse(o=>{ if(o.isMesh) parts.push(o); });
+  parts.forEach(o=>{ const wp=new THREE.Vector3(), wq=new THREE.Quaternion(), ws=new THREE.Vector3(); o.matrixWorld.decompose(wp,wq,ws);
+    const m = o.clone(); m.position.copy(wp); m.quaternion.copy(wq); m.scale.copy(ws); scene.add(m);
+    const v = new THREE.Vector3((Math.random()-.5)*14, 6+Math.random()*10, (Math.random()-.5)*14); const r = new THREE.Vector3(Math.random()*8,Math.random()*8,Math.random()*8); let life=0;
+    m.material = m.material.clone(); m.material.color.multiplyScalar(.35); m.material.transparent=true;
+    fx.push(dt=>{ life+=dt; v.y-=18*dt; m.position.addScaledVector(v,dt); m.rotation.x+=r.x*dt; m.rotation.y+=r.y*dt; if(m.position.y<0){ m.position.y=0; v.multiplyScalar(.4); v.y=Math.abs(v.y); }
+      m.material.opacity = Math.max(0,1-(life-1.2)/0.8); if(life>2){ scene.remove(m); return false; } });
+  });
+  scene.remove(g);
+}
+function impact(i, correct){
+  const e = enemies[i]; const pos = e.group.position.clone(); pos.y += e.type==='ship'?2:0.8;
+  if(correct){
+    explode(pos, true); debris(e); e.alive=false; SFX.boom(); setTimeout(()=>SFX.ok(),150); shake = 1.4;
+    e.el.classList.add('correct'); setTimeout(()=>e.el.classList.add('dead'), 500);
+  } else {
+    explode(pos, false); SFX.miss(); shake=.4; e.el.classList.add('wrong');
+    // 실드 효과
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(e.type==='ship'?7:4,20,14), new THREE.MeshBasicMaterial({color:0x66ccff, transparent:true, opacity:.35, blending:THREE.AdditiveBlending, depthWrite:false}));
+    sh.position.copy(e.group.position); scene.add(sh); let life=0; fx.push(dt=>{ life+=dt; sh.material.opacity=.35*(1-life/0.8); sh.scale.setScalar(1+life*.3); if(life>.8){ scene.remove(sh); return false; } });
+    const ci = enemies.findIndex(x=>x.opt.correct); if(ci>=0) enemies[ci].el.classList.add('correct');
+  }
+  answer(correct);
+}
+
+/* =====================================================================
+   게임 진행
+   ===================================================================== */
+function buildQuestions(list){
+  return list.map(w=>{
+    const mode = opts.mode==='mix' ? (Math.random()<.5?'ko':'en') : opts.mode;
+    const distract = pickDistractors(w, mode);
+    const options = shuffle([w, ...distract]).map(x=>({ text: mode==='ko'? x[1] : x[0], correct: x===w, w:x }));
+    return {w, mode, options};
+  });
+}
+function pickDistractors(w, mode){
+  const out=[]; const used=new Set([w[0]]); const meanings=new Set([w[1]]);
+  const sameLv = WORDS.filter(x=>x[2]===w[2]);
+  let guard=0;
+  while(out.length<2 && guard++<200){
+    const src = guard<120? sameLv : WORDS; const c = src[Math.floor(Math.random()*src.length)];
+    if(used.has(c[0]) || meanings.has(c[1])) continue;
+    // 뜻이 겹치는(첫 의미 동일) 보기는 제외
+    const f1 = c[1].split(',')[0].trim(), f0 = w[1].split(',')[0].trim(); if(f1===f0) continue;
+    out.push(c); used.add(c[0]); meanings.add(c[1]);
+  }
+  return out;
+}
+function selectWords(level, n){
+  // 출제 횟수가 적은 단어부터 → 전체 단어가 골고루 출제됨 (완전 학습 단어 제외)
+  const pool = shuffle(poolFor(level));
+  pool.sort((a,b)=>(getP(a[0])?.[0]||0) - (getP(b[0])?.[0]||0));
+  return shuffle(pool.slice(0, n));
+}
+$('#startBtn').onclick = ()=>{
+  const list = selectWords(opts.level, +opts.count);
+  if(!list.length){ toast('이 수준의 단어를 모두 완전 학습했습니다! 🎉 다른 수준을 선택하세요.', 3500); return; }
+  startGame(list);
+};
+function startGame(list){
+  ac();
+  G = { qs: buildQuestions(list), i:-1, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongs:[], mastered:[], state:'idle', timeLimit:+opts.time };
+  $('#app').classList.add('hidden'); $('#game').classList.remove('hidden');
+  initThree(); resize();
+  $('#hScore').textContent='0'; $('#hCombo').textContent='0'; $('#hRight').textContent='0'; $('#hWrong').textContent='0';
+  nextQ();
+}
+function nextQ(){
+  G.i++; $('#reveal').classList.add('hidden');
+  if(G.i >= G.qs.length) return endGame();
+  const q = G.qs[G.i]; const p = getP(q.w[0]);
+  $('#hQ').textContent = `${G.i+1}/${G.qs.length}`;
+  $('#qMode').textContent = q.mode==='ko' ? '한글 뜻 맞추기 — 알맞은 뜻의 적을 격추하라!' : '영단어 맞추기 — 알맞은 영단어의 적을 격추하라!';
+  $('#qText').textContent = q.mode==='ko' ? q.w[0] : q.w[1];
+  $('#qText').classList.toggle('say', q.mode==='ko'); if(q.mode==='ko') $('#qText').dataset.say = q.w[0]; else delete $('#qText').dataset.say;
+  $('#qLv').innerHTML = `<span class="lv">${LV_NAME[q.w[2]]}</span>`;
+  $('#qStars').innerHTML = p&&p[1] ? `<span class="stars">${'★'.repeat(Math.min(p[1],10))}</span> 연속 ${p[3]}/3` : '<span style="color:var(--ink3)">첫 출제</span>';
+  $('#speakBtn').style.visibility = q.mode==='ko' ? 'visible' : 'hidden';
+  spawnEnemies(q.options);
+  if(q.mode==='ko') setTimeout(()=>speak(q.w[0]), 300);
+  G.state='ask'; G.lastTick=null; if(G.timeLimit){ G.deadline = performance.now() + G.timeLimit*1000 + 1200; $('#qTimer').parentElement.style.visibility='visible'; } else $('#qTimer').parentElement.style.visibility='hidden';
+}
+$('#speakBtn').onclick = ()=>{ const q=G?.qs[G.i]; if(q) speak(q.w[0], true); };
+function timeout(){
+  if(G.state!=='ask') return; G.state='fly'; SFX.miss();
+  const ci = enemies.findIndex(x=>x.opt.correct); if(ci>=0) enemies[ci].el.classList.add('correct');
+  answer(false, true);
+}
+function answer(correct, timedOut=false){
+  const q = G.qs[G.i]; const p = P(q.w[0]); const d = data.daily[today()] || (data.daily[today()]={q:0,c:0});
+  p[0]++; p[6]=Date.now(); d.q++;
+  const flash = $('#flash');
+  if(correct){
+    p[1]++; p[3]++; p[4]=Math.max(p[4],p[3]); d.c++;
+    G.right++; G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
+    const gain = 100 + Math.min(G.combo-1,10)*20 + (G.timeLimit? Math.max(0,Math.round((G.deadline-performance.now())/100)) : 0);
+    G.score += gain;
+    let msg = `격추! +${gain}`;
+    if(p[3]>=3 && !p[5]){ p[5]=1; G.mastered.push(q.w); msg = `🏆 완전 학습! +${gain}`; }
+    flash.textContent = msg; flash.style.color = '#7dffb0';
+  } else {
+    p[2]++; p[3]=0; G.wrong++; G.combo=0; G.wrongs.push(q.w);
+    flash.textContent = timedOut? '⏰ 시간 초과' : '💥 빗나감!'; flash.style.color = '#ff7b7b';
+    const r=$('#reveal'); r.innerHTML = `정답: <b>${esc(q.w[0])}</b> = ${esc(q.w[1])}`; r.classList.remove('hidden');
+    if(q.mode==='en') setTimeout(()=>speak(q.w[0], true), 900);
+  }
+  flash.classList.remove('show'); void flash.offsetWidth; flash.classList.add('show');
+  $('#hScore').textContent = G.score.toLocaleString(); $('#hCombo').textContent = G.combo; $('#hRight').textContent=G.right; $('#hWrong').textContent=G.wrong;
+  save();
+  setTimeout(()=>{ if(G) nextQ(); }, correct? 1500 : 2300);
+}
+function endGame(aborted=false){
+  G.state='end'; clearEnemies(); data.games++; if(G.score>data.best) data.best=G.score; save(true);
+  const total = G.right+G.wrong; const acc = total? Math.round(G.right/total*100):0;
+  const wl = [...new Map(G.wrongs.map(w=>[w[0],w])).values()];
+  $('#modalRoot').innerHTML = `<div class="modal"><div class="box">
+    <h2>${aborted?'작전 중단':'🎖️ 작전 종료'}</h2>
+    <div class="grid g4">
+      <div class="tile"><div class="k">점수</div><div class="v">${G.score.toLocaleString()}</div></div>
+      <div class="tile"><div class="k">정답률</div><div class="v">${acc}<small> %</small></div></div>
+      <div class="tile"><div class="k">격추 / 실패</div><div class="v">${G.right}<small> / ${G.wrong}</small></div></div>
+      <div class="tile"><div class="k">최대 콤보</div><div class="v">${G.maxCombo}</div></div>
+    </div>
+    ${G.mastered.length?`<h3 style="margin-top:16px;color:#7fe0a8">🏆 이번에 완전 학습한 단어 (${G.mastered.length})</h3><div class="wr-list">${G.mastered.map(w=>`<div><span><b class="say" data-say="${esc(w[0])}">${esc(w[0])}</b></span><span>${esc(w[1])}</span></div>`).join('')}</div>`:''}
+    ${wl.length?`<h3 style="margin-top:16px;color:#ff9b9b">틀린 단어 (${wl.length})</h3><div class="wr-list">${wl.map(w=>`<div><span><b class="say" data-say="${esc(w[0])}">${esc(w[0])}</b></span><span>${esc(w[1])}</span></div>`).join('')}</div>`:''}
+    <div class="btns">
+      <button class="btn primary" id="rAgain">🚀 새 문제로 다시 출격</button>
+      ${wl.length?'<button class="btn" id="rWrong">📝 틀린 단어 재도전</button>':''}
+      <button class="btn" id="rMenu">메뉴로</button>
+    </div>
+    <div class="credit" style="text-align:right">개발자 · 신윤기 수석</div>
+  </div></div>`;
+  $('#rAgain').onclick = ()=>{ $('#modalRoot').innerHTML=''; $('#startBtn').click(); };
+  if(wl.length) $('#rWrong').onclick = ()=>{ $('#modalRoot').innerHTML=''; startGame(wl); };
+  $('#rMenu').onclick = ()=>{ $('#modalRoot').innerHTML=''; toMenu(); };
+}
+function toMenu(){ G=null; clearEnemies(); $('#game').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#cross').style.display='none'; showTab('home'); }
+$('#quitBtn').onclick = ()=>{ if(!G) return toMenu(); if(G.right+G.wrong===0) return toMenu(); endGame(true); };
+addEventListener('keydown', e=>{
+  if(!G || $('#game').classList.contains('hidden')) return;
+  if(['1','2','3'].includes(e.key)) fire(+e.key-1);
+  if(e.key===' ' ){ const q=G.qs[G.i]; if(q) speak(q.w[0], true); e.preventDefault(); }
+  if(e.key==='Escape') $('#quitBtn').click();
+});
+addEventListener('beforeunload', ()=>{ if(user) try{ localStorage.setItem(localKey(user.uid), JSON.stringify(data)); }catch(e){} });
+
+/* =====================================================================
+   교사: 반 만들기 · QR · 학생 학습 현황
+   ===================================================================== */
+let T = {classes:[], students:[], cur:null, loaded:false};
+const C_OK = '#338ced', C_BAD = '#e76624';      // 맞춘 것 / 틀린 것 (범주형 1·2번)
+const tv = {wq:'', wf:'all', wpage:0, sort:'sid'};
+
+function loadQRLib(){
+  if(window.qrcode) return Promise.resolve();
+  return new Promise((ok, no)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload=ok; s.onerror=()=>no(new Error('QR 라이브러리를 불러오지 못했습니다')); document.head.appendChild(s); });
+}
+async function qrSVG(text){ await loadQRLib(); const q = qrcode(0,'M'); q.addData(text); q.make(); return q.createSvgTag(8, 2); }
+const classURL = code => location.origin + location.pathname + '?c=' + code;
+
+async function loadTeacher(){
+  const F = fb.F, db = fb.db;
+  const [cs, ss] = await Promise.all([
+    F.getDocs(F.query(F.collection(db,'classes'), F.where('teacherUid','==',user.uid))),
+    F.getDocs(F.query(F.collection(db,'users'), F.where('teacherUid','==',user.uid))),
+  ]);
+  T.classes = []; cs.forEach(d=>T.classes.push({code:d.id, ...d.data()})); T.classes.sort((a,b)=>(a.created||0)-(b.created||0));
+  T.students = []; ss.forEach(d=>{ const x = d.data(); if(!x.mergedInto) T.students.push({uid:d.id, ...x}); });
+  if(!T.classes.find(c=>c.code===T.cur)) T.cur = T.classes[0]?.code || null;
+  T.loaded = true;
+}
+function stuStats(s){
+  let seen=0, cor=0, wr=0, s1=0, s2=0, s3=0; const lv = {1:[0,0],2:[0,0],3:[0,0]};
+  for(const [w,p] of Object.entries(s.prog||{})){
+    if(p[0]>0) seen++; cor+=p[1]; wr+=p[2]; if(p[4]>=1) s1++; if(p[4]>=2) s2++; if(p[4]>=3||p[5]) s3++;
+    const i = IDX.get(w); if(i!=null){ const L = WORDS[i][2]; lv[L][0]+=p[1]; lv[L][1]+=p[2]; }
+  }
+  return {seen, cor, wr, s1, s2, s3, lv, days:Object.keys(s.daily||{}).length, acc: cor+wr ? cor/(cor+wr) : 0};
+}
+const pct = v => (v*100).toFixed(0)+'%';
+const fmtDate = t => { if(!t) return '-'; const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const bySid = (a,b)=>String(a.sid||'').localeCompare(String(b.sid||''), undefined, {numeric:true});
+
+async function renderTeacher(force=false){
+  const root = $('#teacherPanel');
+  if(!T.loaded || force){ root.innerHTML = '<div class="card">불러오는 중…</div>';
+    try{ await loadTeacher(); }catch(e){ root.innerHTML = `<div class="card">학습 현황을 불러오지 못했습니다: ${esc(e.message)}<br><span style="color:var(--ink2)">Firestore 보안 규칙이 README와 같은지 확인하세요.</span></div>`; return; } }
+  $('#classSeg').innerHTML = T.classes.map(c=>`<button data-code="${esc(c.code)}" class="${c.code===T.cur?'on':''}">${esc(c.name)} <span style="color:var(--ink3)">${T.students.filter(s=>s.classCode===c.code).length}</span></button>`).join('') || '<span style="color:var(--ink2);padding:6px 8px">아직 만든 반이 없습니다</span>';
+  $$('#classSeg button').forEach(b=>b.onclick=()=>{ T.cur=b.dataset.code; tv.wpage=0; renderTeacher(); });
+  const c = T.classes.find(x=>x.code===T.cur);
+  if(!c){ root.innerHTML = `<div class="card"><h2>첫 반을 만들어 보세요</h2><p style="color:var(--ink2);line-height:1.7">위에 반 이름(예: 2학년 3반)을 적고 <b>+ 반 만들기</b>를 누르면 그 반 전용 <b>QR 코드</b>가 만들어집니다.<br>학생은 QR을 찍고 학번·이름·비밀번호를 입력해 들어오며, 들어온 학생들의 학습 현황이 이 화면에 표시됩니다.</p></div>`; return; }
+  const studs = T.students.filter(s=>s.classCode===c.code).sort(bySid);
+  const st = studs.map(s=>({s, k:stuStats(s)}));
+  const url = classURL(c.code);
+  const tot = st.reduce((a,x)=>({cor:a.cor+x.k.cor, wr:a.wr+x.k.wr, s3:a.s3+x.k.s3, seen:a.seen+x.k.seen}), {cor:0,wr:0,s3:0,seen:0});
+  const active7 = studs.filter(s=>s.updated && Date.now()-s.updated < 7*864e5).length;
+
+  // 반 전체 단어 집계
+  const agg = new Map();
+  for(const {s} of st) for(const [w,p] of Object.entries(s.prog||{})){ if(!p[0]) continue; const a = agg.get(w) || {c:0, w:0, n:0, by:0}; a.c+=p[1]; a.w+=p[2]; a.by++; if(p[2]>0) a.n++; agg.set(w,a); }
+  const top = [...agg.entries()].filter(([,a])=>a.w>0).sort((x,y)=>y[1].w-x[1].w || y[1].n-x[1].n).slice(0,20);
+  const lvAgg = {1:[0,0],2:[0,0],3:[0,0]}; st.forEach(({k})=>[1,2,3].forEach(L=>{ lvAgg[L][0]+=k.lv[L][0]; lvAgg[L][1]+=k.lv[L][1]; }));
+
+  const fileWarn = /^https?:$/.test(location.protocol) ? '' : '<div class="note" style="color:#ffb3b3">⚠️ 지금은 파일로 열려 있어 QR 주소가 학생 기기에서 열리지 않습니다. 웹 서버(https)에 올린 주소로 접속해 QR을 만드세요.</div>';
+  root.innerHTML = `
+  <div class="card qr-card" id="printArea">
+    <div class="qr-img" id="qrImg">QR 생성 중…</div>
+    <div class="qr-info">
+      <div style="color:var(--ink2);font-size:13px">학생 입장용 QR</div>
+      <h2 style="margin:4px 0 2px;font-size:26px">${esc(c.name)}</h2>
+      <div class="code-big">반 코드 <b>${esc(c.code)}</b></div>
+      <div class="url">${esc(url)}</div>
+      <ol class="steps"><li>휴대폰 카메라로 QR을 찍는다</li><li>학번 · 이름 · 비밀번호를 입력한다 (처음엔 비밀번호를 새로 정함)</li><li>다음에도 같은 학번 · 비밀번호로 들어오면 기록이 이어진다</li></ol>
+      <div class="btns no-print"><button class="btn" id="copyUrl">🔗 주소 복사</button><button class="btn" id="printQR">🖨️ QR 인쇄</button><button class="btn" id="bigQR">⛶ 크게 보기</button></div>
+      ${fileWarn}
+    </div>
+  </div>
+
+  <div class="card"><h2>${esc(c.name)} 학습 요약</h2><div class="grid g4">
+    <div class="tile"><div class="k">입장한 학생</div><div class="v">${studs.length}<small> 명</small></div></div>
+    <div class="tile"><div class="k">최근 7일 학습</div><div class="v">${active7}<small> 명</small></div></div>
+    <div class="tile"><div class="k">맞춘 횟수 (★)</div><div class="v" style="color:#8ec5ff">${tot.cor.toLocaleString()}</div></div>
+    <div class="tile"><div class="k">틀린 횟수</div><div class="v" style="color:#ffab80">${tot.wr.toLocaleString()}</div></div>
+    <div class="tile"><div class="k">반 정답률</div><div class="v">${tot.cor+tot.wr? pct(tot.cor/(tot.cor+tot.wr)):'-'}</div></div>
+    <div class="tile"><div class="k">완전 학습(3차) 평균</div><div class="v">${studs.length? Math.round(tot.s3/studs.length):0}<small> 개/명</small></div></div>
+  </div></div>
+
+  ${studs.length ? `
+  <div class="card">
+    <h2>학생별 맞춘 것 · 틀린 것</h2>
+    <div class="legend"><span><i style="background:${C_OK}"></i>맞춘 횟수</span><span><i style="background:${C_BAD}"></i>틀린 횟수</span></div>
+    <div class="hbars chart-box" id="stuBars">${(()=>{ const mx = Math.max(1, ...st.map(x=>x.k.cor+x.k.wr)); return st.map(({s,k})=>`
+      <div class="hrow"><div class="hl"><b>${esc(s.sid||'')}</b> ${esc(s.name||'')}</div>
+        <div class="htrack">${k.cor?`<i style="width:${k.cor/mx*100}%;background:${C_OK}" data-tip="${esc(s.sid+' '+s.name)}|맞춘 횟수|${k.cor}"></i>`:''}${k.wr?`<i style="width:${k.wr/mx*100}%;background:${C_BAD}" data-tip="${esc(s.sid+' '+s.name)}|틀린 횟수|${k.wr}"></i>`:''}</div>
+        <div class="hv">${k.cor} / ${k.wr} <span>${k.cor+k.wr? pct(k.acc):''}</span></div></div>`).join(''); })()}</div>
+  </div>
+
+  <div class="card">
+    <h2>반 전체가 자주 틀리는 단어 Top ${top.length}</h2>
+    <h3>틀린 횟수 합계 순 · 막대 오른쪽은 틀린 학생 수 / 그 단어를 푼 학생 수 · 단어를 누르면 발음</h3>
+    ${top.length? `<div class="hbars chart-box" id="topBars">${(()=>{ const mx = top[0][1].w; return top.map(([w,a])=>{ const i=IDX.get(w); return `
+      <div class="hrow"><div class="hl"><b class="say" data-say="${esc(w)}">${esc(w)}</b> <span style="color:var(--ink2)">${esc(WORDS[i]?.[1]||'')}</span></div>
+        <div class="htrack"><i style="width:${a.w/mx*100}%;background:${C_BAD}" data-tip="${esc(w)}|틀린 횟수|${a.w}|${a.n}명 틀림 · ${a.by}명 풂 · 오답률 ${pct(a.w/(a.w+a.c))}"></i></div>
+        <div class="hv">${a.w}회 <span>${a.n}/${a.by}명</span></div></div>`; }).join(''); })()}</div>
+      <div class="btns"><button class="btn primary" id="playTop">🎯 이 단어들로 나도 게임해 보기</button></div>` : '<p style="color:var(--ink2)">아직 틀린 단어가 없습니다.</p>'}
+  </div>
+
+  <div class="card">
+    <h2>수준별 반 전체 맞춘 것 · 틀린 것</h2>
+    <div class="legend"><span><i style="background:${C_OK}"></i>맞춘 횟수</span><span><i style="background:${C_BAD}"></i>틀린 횟수</span></div>
+    <div class="hbars chart-box" id="lvBars">${(()=>{ const mx = Math.max(1, ...[1,2,3].flatMap(L=>lvAgg[L])); return [1,2,3].map(L=>`
+      <div class="hrow"><div class="hl"><b>${LV_NAME[L]}</b> <span style="color:var(--ink2)">${WORDS.filter(w=>w[2]===L).length}개</span></div>
+        <div class="htrack col">${lvAgg[L][0]?`<i style="width:${lvAgg[L][0]/mx*100}%;background:${C_OK}" data-tip="${LV_NAME[L]}|맞춘 횟수|${lvAgg[L][0]}"></i>`:'<i class="z"></i>'}${lvAgg[L][1]?`<i style="width:${lvAgg[L][1]/mx*100}%;background:${C_BAD}" data-tip="${LV_NAME[L]}|틀린 횟수|${lvAgg[L][1]}"></i>`:'<i class="z"></i>'}</div>
+        <div class="hv">${lvAgg[L][0]} / ${lvAgg[L][1]} <span>${lvAgg[L][0]+lvAgg[L][1]? pct(lvAgg[L][0]/(lvAgg[L][0]+lvAgg[L][1])):''}</span></div></div>`).join(''); })()}</div>
+  </div>
+
+  ${(()=>{ const g={}; studs.forEach(s=>(g[s.sid]=g[s.sid]||[]).push(s)); const d=Object.entries(g).filter(([,a])=>a.length>1);
+     return d.length ? `<div class="card" style="border-color:#7a5a1a"><h2>⚠️ 같은 학번 계정이 여러 개 있습니다</h2>
+     <p style="color:var(--ink2);margin-top:0">비밀번호를 잊어 새로 가입한 경우입니다. <b>기록 합치기</b>를 누르면 예전 기록이 가장 최근 계정으로 옮겨지고, 학생은 새 비밀번호로 이어서 학습합니다.</p>
+     ${d.map(([sid,a])=>`<div class="hrow" style="grid-template-columns:1fr auto;margin:6px 0"><div><b>${esc(sid)}</b> ${a.map(s=>esc(s.name||'')+' ('+fmtDate(s.updated)+')').join(' · ')}</div><button class="btn" data-merge="${esc(sid)}">기록 합치기</button></div>`).join('')}</div>` : ''; })()}
+
+  <div class="card">
+    <h2>학생별 학습 현황</h2>
+    <div class="filters"><div class="seg" id="stuSort"><button data-v="sid" class="${tv.sort==='sid'?'on':''}">학번순</button><button data-v="cor" class="${tv.sort==='cor'?'on':''}">맞춘 순</button><button data-v="wr" class="${tv.sort==='wr'?'on':''}">틀린 순</button><button data-v="s3" class="${tv.sort==='s3'?'on':''}">완전 학습순</button></div><button class="btn" id="csvBtn">📄 CSV 내보내기</button></div>
+    <div style="overflow-x:auto"><table class="data" id="stuTable"><tr><th>학번</th><th>이름</th><th>학습 단어</th><th>맞춘 ★</th><th>틀린</th><th>정답률</th><th>1차</th><th>2차</th><th>3차(완전)</th><th>학습일</th><th>최근 학습</th><th></th></tr>
+    ${[...st].sort((a,b)=> tv.sort==='sid'? bySid(a.s,b.s) : (b.k[tv.sort]-a.k[tv.sort])).map(({s,k})=>`<tr><td>${esc(s.sid||'')}</td><td>${esc(s.name||'')}</td><td>${k.seen}</td><td>${k.cor}</td><td>${k.wr}</td><td>${k.cor+k.wr?pct(k.acc):'-'}</td><td>${k.s1}</td><td>${k.s2}</td><td>${k.s3}</td><td>${k.days}</td><td>${fmtDate(s.updated)}</td><td><button class="icon-btn" data-stu="${esc(s.uid)}">상세 ▸</button></td></tr>`).join('')}
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>반 전체 어휘 학습 상황</h2>
+    <h3>학생들이 푼 ${agg.size.toLocaleString()}개 단어 (전체 ${WORDS.length.toLocaleString()}개 중)</h3>
+    <div class="filters"><input id="cwSearch" placeholder="🔍 단어 검색" value="${esc(tv.wq)}"><div class="seg" id="cwFilter">
+      <button data-v="all" class="${tv.wf==='all'?'on':''}">푼 단어 전체</button><button data-v="wrong" class="${tv.wf==='wrong'?'on':''}">틀린 적 있는 단어</button><button data-v="right" class="${tv.wf==='right'?'on':''}">모두 맞힌 단어</button></div></div>
+    <div id="cwTable"></div>
+  </div>` : `<div class="card"><h2>아직 들어온 학생이 없습니다</h2><p style="color:var(--ink2)">위 QR 코드를 학생들에게 보여 주거나 인쇄해 나눠 주세요. 학생이 입장하면 <b>↻ 새로고침</b>을 눌러 확인할 수 있습니다.</p></div>`}`;
+
+  qrSVG(url).then(svg=>{ $('#qrImg').innerHTML = svg; }).catch(e=>{ $('#qrImg').textContent = e.message; });
+  $('#copyUrl').onclick = async ()=>{ try{ await navigator.clipboard.writeText(url); toast('주소를 복사했습니다'); }catch(e){ toast(url, 5000); } };
+  $('#printQR').onclick = ()=>{ document.body.classList.add('printing'); setTimeout(()=>{ window.print(); document.body.classList.remove('printing'); }, 100); };
+  $('#bigQR').onclick = async ()=>{ $('#modalRoot').innerHTML = `<div class="modal" id="bigM"><div class="box" style="text-align:center;width:min(720px,96vw)"><h2>${esc(c.name)} · 반 코드 ${esc(c.code)}</h2><div class="qr-img big">${await qrSVG(url)}</div><p style="color:var(--ink2)">카메라로 찍어 입장하세요</p><button class="btn" id="bigClose">닫기</button></div></div>`; $('#bigClose').onclick=()=>$('#modalRoot').innerHTML=''; };
+  if(!studs.length) return;
+  ['#stuBars','#topBars','#lvBars'].forEach(sel=>{ const b=$(sel); if(b) hookTips(b, d=>{ const [a,k,v,x]=d.split('|'); return `<b>${esc(a)}</b>${esc(k)} ${Number(v).toLocaleString()}회${x?`<div style="color:#9aa7ba;margin-top:3px">${esc(x)}</div>`:''}`; }); });
+  if($('#playTop')) $('#playTop').onclick = ()=>startGame(top.map(([w])=>WORDS[IDX.get(w)]));
+  segPick('#stuSort', v=>{ tv.sort=v; renderTeacher(); });
+  $$('[data-stu]').forEach(b=>b.onclick=()=>studentDetail(T.students.find(s=>s.uid===b.dataset.stu)));
+  $$('[data-merge]').forEach(b=>b.onclick=()=>mergeStudent(c.code, b.dataset.merge));
+  $('#csvBtn').onclick = ()=>{
+    const rows = [['학번','이름','학습 단어','맞춘 횟수','틀린 횟수','정답률','1차','2차','3차(완전 학습)','학습일','최근 학습']]
+      .concat(st.map(({s,k})=>[s.sid,s.name,k.seen,k.cor,k.wr,k.cor+k.wr?pct(k.acc):'',k.s1,k.s2,k.s3,k.days,s.updated?new Date(s.updated).toLocaleString():'']));
+    const csv = '﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`${c.name}_학습현황_${today()}.csv`; a.click();
+  };
+  const drawCW = ()=>{
+    let list = [...agg.entries()];
+    if(tv.wf==='wrong') list = list.filter(([,a])=>a.w>0); if(tv.wf==='right') list = list.filter(([,a])=>a.w===0);
+    if(tv.wq){ const q=tv.wq.toLowerCase(); list = list.filter(([w])=>w.toLowerCase().includes(q) || (WORDS[IDX.get(w)]?.[1]||'').includes(q)); }
+    list.sort((x,y)=>y[1].w-x[1].w || y[1].c-x[1].c || x[0].localeCompare(y[0]));
+    const P=50, pages=Math.max(1,Math.ceil(list.length/P)); tv.wpage=Math.min(tv.wpage,pages-1);
+    $('#cwTable').innerHTML = `<div style="font-size:13px;color:var(--ink2);margin-bottom:6px">${list.length.toLocaleString()}개</div><div style="overflow-x:auto"><table class="data"><tr><th>단어</th><th style="text-align:left">뜻</th><th>수준</th><th>푼 학생</th><th>맞춘 ★</th><th>틀린</th><th>오답률</th><th>틀린 학생</th></tr>${
+      list.slice(tv.wpage*P, tv.wpage*P+P).map(([w,a])=>{ const W=WORDS[IDX.get(w)]||[w,'',0]; return `<tr><td><span class="say" data-say="${esc(w)}">${esc(w)}</span></td><td style="text-align:left">${esc(W[1])}</td><td>${LV_NAME[W[2]]||''}</td><td>${a.by}</td><td>${a.c}</td><td style="${a.w?'color:#ffab80':''}">${a.w}</td><td>${a.c+a.w?pct(a.w/(a.c+a.w)):'-'}</td><td>${a.n}</td></tr>`; }).join('')}</table></div>
+      ${pages>1?`<div class="pager"><button class="btn" id="cwPrev" ${tv.wpage?'':'disabled'}>◀</button><span>${tv.wpage+1} / ${pages}</span><button class="btn" id="cwNext" ${tv.wpage<pages-1?'':'disabled'}>▶</button></div>`:''}`;
+    if(pages>1){ $('#cwPrev').onclick=()=>{tv.wpage--;drawCW();}; $('#cwNext').onclick=()=>{tv.wpage++;drawCW();}; }
+  };
+  $('#cwSearch').addEventListener('input', e=>{ tv.wq=e.target.value.trim(); tv.wpage=0; drawCW(); });
+  segPick('#cwFilter', v=>{ tv.wf=v; tv.wpage=0; drawCW(); });
+  drawCW();
+}
+
+function studentDetail(s){
+  if(!s) return; const k = stuStats(s); let f='wrong';
+  const words = Object.entries(s.prog||{}).filter(([,p])=>p[0]>0).map(([w,p])=>({w, p, W:WORDS[IDX.get(w)]||[w,'',0]}));
+  const draw = ()=>{
+    let l = words; if(f==='wrong') l = l.filter(x=>x.p[2]>0); if(f==='right') l = l.filter(x=>x.p[1]>0); if(f==='done') l = l.filter(x=>x.p[5]);
+    l = l.slice().sort((a,b)=> f==='right' ? b.p[1]-a.p[1] : b.p[2]-a.p[2] || b.p[1]-a.p[1]);
+    $('#sdList').innerHTML = `<div style="font-size:13px;color:var(--ink2);margin:6px 0">${l.length}개</div><table class="data"><tr><th>단어</th><th style="text-align:left">뜻</th><th>맞춘 ★</th><th>틀린</th><th>연속</th><th>상태</th></tr>${l.map(({w,p,W})=>`<tr><td><span class="say" data-say="${esc(w)}">${esc(w)}</span></td><td style="text-align:left">${esc(W[1])}</td><td>${p[1]}</td><td style="${p[2]?'color:#ffab80':''}">${p[2]}</td><td>${p[3]}</td><td>${p[5]?'🏆 완전':'학습 중'}</td></tr>`).join('')}</table>`;
+  };
+  $('#modalRoot').innerHTML = `<div class="modal"><div class="box" style="width:min(820px,96vw)">
+    <h2>${esc(s.sid||'')} ${esc(s.name||'')} <span style="font-size:13px;color:var(--ink2);font-weight:500">최근 학습 ${fmtDate(s.updated)}</span></h2>
+    <div class="grid g4">
+      <div class="tile"><div class="k">학습 단어</div><div class="v">${k.seen}</div></div>
+      <div class="tile"><div class="k">맞춘 ★ / 틀린</div><div class="v"><span style="color:#8ec5ff">${k.cor}</span><small> / </small><span style="color:#ffab80">${k.wr}</span></div></div>
+      <div class="tile"><div class="k">정답률</div><div class="v">${k.cor+k.wr?pct(k.acc):'-'}</div></div>
+      <div class="tile"><div class="k">1 · 2 · 3차</div><div class="v" style="font-size:22px">${k.s1} · ${k.s2} · ${k.s3}</div></div>
+    </div>
+    <div class="legend" style="margin-top:14px"><span><i style="background:${C_OK}"></i>맞춘 횟수</span><span><i style="background:${C_BAD}"></i>틀린 횟수</span></div>
+    <div class="hbars">${[1,2,3].map(L=>{ const mx=Math.max(1,...[1,2,3].flatMap(x=>k.lv[x])); return `<div class="hrow"><div class="hl"><b>${LV_NAME[L]}</b></div><div class="htrack col">${k.lv[L][0]?`<i style="width:${k.lv[L][0]/mx*100}%;background:${C_OK}"></i>`:'<i class="z"></i>'}${k.lv[L][1]?`<i style="width:${k.lv[L][1]/mx*100}%;background:${C_BAD}"></i>`:'<i class="z"></i>'}</div><div class="hv">${k.lv[L][0]} / ${k.lv[L][1]}</div></div>`; }).join('')}</div>
+    <div class="filters" style="margin-top:14px"><div class="seg" id="sdF"><button data-v="wrong" class="on">틀린 단어</button><button data-v="right">맞춘 단어</button><button data-v="done">완전 학습</button><button data-v="all">전체</button></div></div>
+    <div id="sdList" style="max-height:44vh;overflow:auto"></div>
+    <div class="btns"><button class="btn" id="sdClose">닫기</button></div>
+  </div></div>`;
+  segPick('#sdF', v=>{ f=v; draw(); }); draw();
+  $('#sdClose').onclick = ()=>$('#modalRoot').innerHTML='';
+}
+
+async function mergeStudent(code, sid){
+  const list = T.students.filter(s=>s.classCode===code && s.sid===sid).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(list.length<2) return; const [keep, ...old] = list;
+  confirmBox(`학번 ${sid}의 계정 ${list.length}개를 합칩니다. 기록은 가장 최근 계정(${keep.name}, ${fmtDate(keep.updated)})으로 옮겨집니다.`, async ()=>{
+    try{
+      let m = normalize(keep); for(const o of old) m = mergeData(m, o);
+      const {uid, ...rest} = keep;
+      await fb.F.setDoc(fb.F.doc(fb.db,'users',keep.uid), {...rest, ...m, updated:Date.now()});
+      for(const o of old){ const {uid:ou, ...orest} = o; await fb.F.setDoc(fb.F.doc(fb.db,'users',ou), {...orest, mergedInto:keep.uid}); }
+      toast('기록을 합쳤습니다'); await renderTeacher(true);
+    }catch(e){ toast('합치기 실패: '+(e.code||e.message), 4000); }
+  });
+}
+function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; const r=crypto.getRandomValues(new Uint32Array(6)); for(const x of r) s+=A[x%A.length]; return s; }
+async function createClass(){
+  const name = $('#newClassName').value.trim(); if(!name){ $('#newClassName').focus(); return toast('반 이름을 입력하세요 (예: 2학년 3반)'); }
+  try{
+    let code; for(let i=0;i<5;i++){ code = genCode(); if(!(await getClass(code))) break; }
+    await fb.F.setDoc(fb.F.doc(fb.db,'classes',code), {name, teacherUid:user.uid, teacherName:user.name, created:Date.now()});
+    $('#newClassName').value=''; T.cur = code; toast(`'${name}' 반을 만들었습니다. QR을 학생들에게 보여 주세요.`, 3000);
+    await renderTeacher(true);
+  }catch(e){ toast('반 만들기 실패: '+(e.code||e.message), 4000); }
+}
+$('#newClassBtn').onclick = createClass;
+$('#newClassName').addEventListener('keydown', e=>{ if(e.key==='Enter') createClass(); });
+$('#refreshBtn').onclick = ()=>renderTeacher(true);
+
+boot();
+</script>
+</body>
+</html>
