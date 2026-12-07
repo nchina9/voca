@@ -392,14 +392,14 @@ pre.code{background:#0e131b;border:1px solid var(--line);border-radius:10px;padd
         <div id="teacherExport" class="hidden"></div>
         <h2>내 기록 관리</h2>
         <div class="btns" style="margin-top:0">
-          <button class="btn primary" id="csvMineBtn">📊 단어별 학습 기록 받기 (구글 시트 · 엑셀용)</button>
+          <button class="btn primary" id="csvMineBtn">📊 내 게임 기록 받기 (구글 시트 · 엑셀용)</button>
           <button class="btn" id="exportBtn">💾 백업 파일 저장(JSON)</button>
           <button class="btn" id="importBtn">📂 백업 파일 불러오기</button>
           <button class="btn" id="resetBtn" style="border-color:var(--bad);color:#ff9b9b">⚠️ 학습 기록 초기화</button>
           <input type="file" id="importFile" accept=".json" class="hidden">
         </div>
         <div class="note" style="text-align:left;margin-top:12px;line-height:1.7">
-          <b>📊 단어별 학습 기록</b>: CSV 파일로 받습니다. 엑셀에서 바로 열리고, 구글 시트는 <b>파일 → 가져오기 → 업로드</b>(또는 구글 드라이브에 올린 뒤 더블클릭 → <b>Google Sheets로 열기</b>)로 엽니다.<br>
+          <b>📊 게임 기록</b>: 게임 한 판이 한 줄(일시 · 받은 점수 · 맞춘 수 · 측정 단어 · 틀린 단어)인 CSV 파일입니다. 엑셀에서 바로 열리고, 구글 시트는 <b>파일 → 가져오기 → 업로드</b>(또는 구글 드라이브에 올린 뒤 더블클릭 → <b>Google Sheets로 열기</b>)로 엽니다.<br>
           <b>💾 백업 파일(JSON)</b>: 사람이 읽는 파일이 아니라, 다른 기기에서 <b>백업 파일 불러오기</b>로 기록을 되살릴 때 쓰는 파일입니다.</div>
       </div>
     </div>
@@ -498,19 +498,22 @@ async function initFirebase(){
 }
 
 const localKey = uid => 'vocab3d_v1_' + uid;
+const LOG_MAX = 400;   // 게임 기록은 최근 400판까지 보관 (클라우드 문서 크기 제한 대비)
 function loadLocal(uid){
   try{ const s = localStorage.getItem(localKey(uid)); if(s) return JSON.parse(s); }catch(e){}
   return null;
 }
 function normalize(d){
   d = d || {};
-  return { prog: d.prog||{}, daily: d.daily||{}, best: d.best||0, games: d.games||0 };
+  return { prog: d.prog||{}, daily: d.daily||{}, best: d.best||0, games: d.games||0, log: Array.isArray(d.log)? d.log : [] };
 }
 function mergeData(a, b){ // 두 기록 중 더 많이 진행된 쪽을 단어별로 채택
   const out = normalize(a); b = normalize(b);
   for(const [w,p] of Object.entries(b.prog)){ const q=out.prog[w]; if(!q || (p[0]>q[0]) || (p[6]||0)>(q[6]||0)) out.prog[w]=p; }
   for(const [d,v] of Object.entries(b.daily)){ const q=out.daily[d]; if(!q || (v.q||0)>(q.q||0)) out.daily[d]=v; }
   out.best = Math.max(out.best, b.best); out.games = Math.max(out.games, b.games);
+  const seenT = new Set(out.log.map(g=>g.t)); for(const g of b.log) if(!seenT.has(g.t)) out.log.push(g);
+  out.log.sort((x,y)=>x.t-y.t); if(out.log.length>LOG_MAX) out.log = out.log.slice(-LOG_MAX);
   return out;
 }
 async function loadUserData(){
@@ -671,7 +674,7 @@ $('#practiceBtn').onclick = async ()=>{
 };
 $('#logoutBtn').onclick = async ()=>{
   if(user?.cloud){ await save(true); await fb.A.signOut(fb.auth); }
-  user = null; data = {prog:{},daily:{},best:0,games:0}; G = null; T = {classes:[], students:[], cur:null, loaded:false};
+  user = null; data = normalize(null); G = null; T = {classes:[], students:[], cur:null, loaded:false};
   $('#sPin').value=''; $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
 };
 async function enterApp(){
@@ -795,7 +798,7 @@ function renderSettings(){
     : `<b style="color:var(--ink)">${esc(user.name)}</b> 님의 기록은 이 기기의 브라우저에만 저장되며, 처음 정한 <b style="color:var(--ink)">비밀번호</b>를 입력해야만 열립니다. 같은 기기를 쓰는 다른 학생은 볼 수 없습니다.`)
     + `<div style="margin-top:8px">현재 기록: 출제 ${s.seen}개 · 정답 ★ ${s.cor}개 · 완전 학습 ${s.s3}개</div>`
     + `<div style="margin-top:4px">공용 컴퓨터에서는 학습이 끝나면 꼭 <b style="color:var(--ink)">로그아웃</b>하세요.</div>`;
-  $('#csvMineBtn').textContent = user.role==='teacher' ? '📊 선생님 본인의 단어 기록 받기 (CSV)' : '📊 단어별 학습 기록 받기 (구글 시트 · 엑셀용)';
+  $('#csvMineBtn').textContent = user.role==='teacher' ? '📊 선생님 본인의 게임 기록 받기 (CSV)' : '📊 내 게임 기록 받기 (구글 시트 · 엑셀용)';
   renderTeacherExport();
 }
 async function renderTeacherExport(){   // 교사: 반별 학생 기록 받기
@@ -804,13 +807,13 @@ async function renderTeacherExport(){   // 교사: 반별 학생 기록 받기
   box.innerHTML = H+'<div class="note" style="text-align:left">불러오는 중…</div>';
   try{ if(!T.loaded) await loadTeacher(); }catch(e){ box.innerHTML = H+`<div class="note" style="text-align:left">불러오지 못했습니다: ${esc(e.message)}</div>`; return; }
   const studsOf = code => T.students.filter(s=>s.classCode===code).sort(bySid);
-  box.innerHTML = H+`<div class="note" style="text-align:left;margin-bottom:10px">아래 <b>내 기록 관리</b>는 선생님 본인의 게임 기록입니다. 학생 기록은 여기서 반별로 받으세요. <b>학번·이름별 단어 기록</b>은 학생이 푼 단어마다 한 줄씩 학번·이름과 함께 들어갑니다(엑셀·구글 시트에서 학번이나 이름으로 필터). 화면으로 보려면 <b>👩‍🏫 우리 반</b> 탭에서 학생 이름을 누르세요.</div>
+  box.innerHTML = H+`<div class="note" style="text-align:left;margin-bottom:10px">아래 <b>내 기록 관리</b>는 선생님 본인의 게임 기록입니다. 학생 기록은 여기서 반별로 받으세요. <b>학번·이름별 게임 기록</b>은 게임 한 판이 한 줄입니다: 학번 · 이름 · 일시 · 받은 점수 · 맞춘 수 · 측정 단어 · 틀린 단어. 화면으로 보려면 <b>👩‍🏫 우리 반</b> 탭에서 학생 이름을 누르세요.</div>
     ${T.classes.length ? `<div style="overflow-x:auto"><table class="data"><tr><th>반</th><th>학생 수</th><th></th></tr>${T.classes.map(c=>`<tr><td>${esc(c.name)} <span style="color:var(--ink3)">${esc(c.code)}</span></td><td>${studsOf(c.code).length}명</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn" data-exp-sum="${esc(c.code)}">📄 학생별 요약</button> <button class="btn primary" data-exp-word="${esc(c.code)}">📥 학번·이름별 단어 기록</button></td></tr>`).join('')}</table></div>`
+      <td style="text-align:right;white-space:nowrap"><button class="btn" data-exp-sum="${esc(c.code)}">📄 학생별 요약</button> <button class="btn primary" data-exp-word="${esc(c.code)}">📥 학번·이름별 게임 기록</button></td></tr>`).join('')}</table></div>`
       : '<p style="color:var(--ink2)">아직 만든 반이 없습니다. <b>👩‍🏫 우리 반</b> 탭에서 반을 만드세요.</p>'}
     <div style="height:18px"></div>`;
   const pick = code => { const c=T.classes.find(x=>x.code===code); const ss=studsOf(code); if(!ss.length){ toast('이 반에는 아직 들어온 학생이 없습니다.'); return null; } return {c, ss}; };
-  $$('[data-exp-word]').forEach(b=>b.onclick=()=>{ const r=pick(b.dataset.expWord); if(r) downloadCSV(studentWordRows(r.ss), `${r.c.name}_학번이름별_단어기록_${today()}.csv`); });
+  $$('[data-exp-word]').forEach(b=>b.onclick=()=>{ const r=pick(b.dataset.expWord); if(r) downloadCSV(studentWordRows(r.ss), `${r.c.name}_게임기록_${today()}.csv`); });
   $$('[data-exp-sum]').forEach(b=>b.onclick=()=>{ const r=pick(b.dataset.expSum); if(r) downloadCSV(studentSummaryRows(r.ss), `${r.c.name}_학생별요약_${today()}.csv`); });
 }
 function downloadCSV(rows, filename){   // UTF-8 BOM을 붙여 엑셀에서도 한글이 깨지지 않게
@@ -822,34 +825,33 @@ function saveBlob(blob, filename){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
 const fmtFull = t => t ? new Date(t).toLocaleString('ko-KR') : '';
-const WORD_COLS = ['영단어','뜻','수준','출제 횟수','맞춘 횟수(★)','틀린 횟수','정답률','현재 연속','최고 연속','완전 학습','마지막 학습'];
-function wordRow(key, p){ const W = WORDS[IDX.get(key)] || [kw(key),'',0];
-  return [W[0], W[5]||W[1], LV_NAME[W[2]]||'', p[0], p[1], p[2], p[1]+p[2]? Math.round(p[1]/(p[1]+p[2])*100)+'%':'', p[3], Math.min(p[4],3), p[5]?'완전 학습':'', fmtFull(p[6])]; }
 function studentSummaryRows(studs){
   return [['학번','이름','학습 단어','맞춘 횟수','틀린 횟수','정답률','1차','2차','3차(완전 학습)','학습일','최근 학습']]
     .concat(studs.map(s=>{ const k=stuStats(s); return [s.sid,s.name,k.seen,k.cor,k.wr,k.cor+k.wr?pct(k.acc):'',k.s1,k.s2,k.s3,k.days,fmtFull(s.updated)]; }));
 }
-// 교사용: 학번 · 이름별 단어 기록 (학생 한 명 = 푼 단어 수만큼 여러 줄)
+// 게임 기록: 한 판 = 한 줄 (학번 · 이름 · 일시 · 점수 · 맞춘 수 · 출제 단어 · 틀린 단어)
+const GAME_COLS = ['일시','받은 점수','맞춘 수','측정 단어','틀린 단어'];
+const gameRow = g => [fmtFull(g.t), g.sc, `${g.n}문제 중 ${g.r}개`, (g.w||[]).join(', '), (g.x||[]).join(', ') || '없음'];
 function studentWordRows(studs){
-  const rows = [['학번','이름', ...WORD_COLS]];
+  const rows = [['학번','이름', ...GAME_COLS]];
   for(const s of studs){
-    const ws = Object.entries(s.prog||{}).filter(([,p])=>p[0]>0).sort((a,b)=>(IDX.get(a[0])??1e9)-(IDX.get(b[0])??1e9));
-    if(!ws.length) rows.push([s.sid||'', s.name||'', '(아직 푼 단어 없음)']);
-    for(const [k,p] of ws) rows.push([s.sid||'', s.name||'', ...wordRow(k,p)]);
+    const log = (s.log||[]).slice().sort((a,b)=>a.t-b.t);
+    if(!log.length) rows.push([s.sid||'', s.name||'', '(아직 게임 기록 없음)']);
+    for(const g of log) rows.push([s.sid||'', s.name||'', ...gameRow(g)]);
   }
   return rows;
 }
 $('#csvMineBtn').onclick = ()=>{
-  const rows = [WORD_COLS];
-  for(const w of WORDS){ const p=getP(K(w)); if(p && p[0]) rows.push(wordRow(K(w), p)); }
-  if(rows.length===1) return toast('아직 게임에서 푼 단어가 없습니다.');
+  const rows = [GAME_COLS, ...(data.log||[]).slice().sort((a,b)=>a.t-b.t).map(gameRow)];
+  if(user.role==='student') rows.forEach((r,i)=>r.unshift(i?user.sid:'학번', i?user.name:'이름'));
+  if(rows.length===1) return toast('아직 게임 기록이 없습니다. 게임을 한 판 하면 여기에 쌓입니다.');
   const who = user.role==='student' ? `${user.sid}_${user.name}` : user.name;
-  downloadCSV(rows, `어휘학습기록_${who}_${today()}.csv`); toast(`${rows.length-1}개 단어 기록을 받았습니다.`);
+  downloadCSV(rows, `게임기록_${who}_${today()}.csv`); toast(`게임 ${rows.length-1}판의 기록을 받았습니다.`);
 };
 $('#exportBtn').onclick = ()=>{ saveBlob(new Blob([JSON.stringify(data)],{type:'application/json'}), `어휘학습백업_${user.name}_${today()}.json`); };
 $('#importBtn').onclick = ()=>$('#importFile').click();
 $('#importFile').onchange = async e=>{ const f=e.target.files[0]; if(!f) return; try{ data = mergeData(data, JSON.parse(await f.text())); save(true); toast('기록을 합쳤습니다'); renderHome(); }catch(err){ toast('파일 오류: '+err.message); } };
-$('#resetBtn').onclick = ()=>{ confirmBox('학습 기록을 모두 지울까요? 되돌릴 수 없습니다.', ()=>{ data={prog:{},daily:{},best:0,games:0}; save(true); toast('초기화했습니다'); renderSettings(); }); };
+$('#resetBtn').onclick = ()=>{ confirmBox('학습 기록을 모두 지울까요? 되돌릴 수 없습니다.', ()=>{ data=normalize(null); save(true); toast('초기화했습니다'); renderSettings(); }); };
 function confirmBox(msg, ok){
   $('#modalRoot').innerHTML = `<div class="modal"><div class="box"><h2>확인</h2><p>${esc(msg)}</p><div class="btns"><button class="btn" id="cNo">취소</button><button class="btn primary" id="cYes">확인</button></div></div></div>`;
   $('#cNo').onclick=()=>$('#modalRoot').innerHTML=''; $('#cYes').onclick=()=>{ $('#modalRoot').innerHTML=''; ok(); };
@@ -1290,7 +1292,7 @@ $('#startBtn').onclick = ()=>{
 };
 function startGame(list){
   ac();
-  G = { qs: buildQuestions(list), i:-1, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongs:[], mastered:[], state:'idle', timeLimit:+opts.time, deadline:0, lastSec:null };
+  G = { qs: buildQuestions(list), i:-1, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongs:[], mastered:[], state:'idle', timeLimit:+opts.time, deadline:0, lastSec:null, asked:[], startedAt:Date.now() };
   $('#app').classList.add('hidden'); $('#game').classList.remove('hidden');
   initThree(); resize();
   $('#hScore').textContent='0'; $('#hCombo').textContent='0'; $('#hRight').textContent='0'; $('#hWrong').textContent='0';
@@ -1324,6 +1326,7 @@ function timeUp(){   // 게임 전체 제한 시간 종료
 function answer(correct, timedOut=false){
   if(!G || G.state==='end') return;
   const q = G.qs[G.i]; const p = P(K(q.w)); const d = data.daily[today()] || (data.daily[today()]={q:0,c:0});
+  G.asked.push(q.w[0]);
   p[0]++; p[6]=Date.now(); d.q++;
   const flash = $('#flash');
   if(correct){
@@ -1347,7 +1350,12 @@ function answer(correct, timedOut=false){
 }
 function endGame(aborted=false, timeOver=false){
   if(G.ended) return; G.ended = true;
-  G.state='end'; clearEnemies(); data.games++; if(G.score>data.best) data.best=G.score; save(true);
+  G.state='end'; clearEnemies(); data.games++;
+  if(G.asked.length){   // 한 판 = 한 줄 (일시 · 점수 · 출제 단어 · 틀린 단어)
+    (data.log ||= []).push({ t:G.startedAt, sc:G.score, r:G.right, n:G.asked.length, w:G.asked,
+      x:[...new Set(G.wrongs.map(w=>w[0]))], lv:opts.level, m:opts.mode, e: aborted?'중단':timeOver?'시간 종료':'완료' });
+    if(data.log.length>LOG_MAX) data.log = data.log.slice(-LOG_MAX);
+  } if(G.score>data.best) data.best=G.score; save(true);
   const total = G.right+G.wrong; const acc = total? Math.round(G.right/total*100):0;
   const wl = [...new Map(G.wrongs.map(w=>[K(w),w])).values()];
   $('#modalRoot').innerHTML = `<div class="modal"><div class="box">
@@ -1499,7 +1507,7 @@ async function renderTeacher(force=false){
 
   <div class="card">
     <h2>학생별 학습 현황</h2>
-    <div class="filters"><div class="seg" id="stuSort"><button data-v="sid" class="${tv.sort==='sid'?'on':''}">학번순</button><button data-v="cor" class="${tv.sort==='cor'?'on':''}">맞춘 순</button><button data-v="wr" class="${tv.sort==='wr'?'on':''}">틀린 순</button><button data-v="s3" class="${tv.sort==='s3'?'on':''}">완전 학습순</button></div><button class="btn" id="csvBtn">📄 학생별 요약 CSV</button><button class="btn primary" id="stuWordCsvBtn">📥 학번·이름별 단어 기록 CSV</button></div>
+    <div class="filters"><div class="seg" id="stuSort"><button data-v="sid" class="${tv.sort==='sid'?'on':''}">학번순</button><button data-v="cor" class="${tv.sort==='cor'?'on':''}">맞춘 순</button><button data-v="wr" class="${tv.sort==='wr'?'on':''}">틀린 순</button><button data-v="s3" class="${tv.sort==='s3'?'on':''}">완전 학습순</button></div><button class="btn" id="csvBtn">📄 학생별 요약 CSV</button><button class="btn primary" id="stuWordCsvBtn">📥 학번·이름별 게임 기록 CSV</button></div>
     <div style="overflow-x:auto"><table class="data" id="stuTable"><tr><th>학번</th><th>이름</th><th>학습 단어</th><th>맞춘 ★</th><th>틀린</th><th>정답률</th><th>1차</th><th>2차</th><th>3차(완전)</th><th>학습일</th><th>최근 학습</th><th></th></tr>
     ${[...st].sort((a,b)=> tv.sort==='sid'? bySid(a.s,b.s) : (b.k[tv.sort]-a.k[tv.sort])).map(({s,k})=>`<tr><td>${esc(s.sid||'')}</td><td>${esc(s.name||'')}</td><td>${k.seen}</td><td>${k.cor}</td><td>${k.wr}</td><td>${k.cor+k.wr?pct(k.acc):'-'}</td><td>${k.s1}</td><td>${k.s2}</td><td>${k.s3}</td><td>${k.days}</td><td>${fmtDate(s.updated)}</td><td><button class="icon-btn" data-stu="${esc(s.uid)}">상세 ▸</button></td></tr>`).join('')}
     </table></div>
@@ -1538,7 +1546,7 @@ async function renderTeacher(force=false){
       ${pages>1?`<div class="pager"><button class="btn" id="cwPrev" ${tv.wpage?'':'disabled'}>◀</button><span>${tv.wpage+1} / ${pages}</span><button class="btn" id="cwNext" ${tv.wpage<pages-1?'':'disabled'}>▶</button></div>`:''}`;
     if(pages>1){ $('#cwPrev').onclick=()=>{tv.wpage--;drawCW();}; $('#cwNext').onclick=()=>{tv.wpage++;drawCW();}; }
   };
-  $('#stuWordCsvBtn').onclick = ()=>downloadCSV(studentWordRows(studs), `${c.name}_학번이름별_단어기록_${today()}.csv`);
+  $('#stuWordCsvBtn').onclick = ()=>downloadCSV(studentWordRows(studs), `${c.name}_게임기록_${today()}.csv`);
   $('#cwCsvBtn').onclick = ()=>{
     const rows = [['영단어','뜻','수준','푼 학생 수','맞춘 횟수','틀린 횟수','오답률','틀린 학생 수','틀린 학생']];
     const names = new Map(); for(const {s} of st) for(const [w,p] of Object.entries(s.prog||{})) if(p[2]>0){ if(!names.has(w)) names.set(w,[]); names.get(w).push(`${s.sid||''} ${s.name||''}`.trim()); }
@@ -1571,10 +1579,10 @@ function studentDetail(s){
     <div class="hbars">${LVS.map(L=>{ const mx=Math.max(1,...LVS.flatMap(x=>k.lv[x])); return `<div class="hrow"><div class="hl"><b>${LV_NAME[L]}</b></div><div class="htrack col">${k.lv[L][0]?`<i style="width:${k.lv[L][0]/mx*100}%;background:${C_OK}"></i>`:'<i class="z"></i>'}${k.lv[L][1]?`<i style="width:${k.lv[L][1]/mx*100}%;background:${C_BAD}"></i>`:'<i class="z"></i>'}</div><div class="hv">${k.lv[L][0]} / ${k.lv[L][1]}</div></div>`; }).join('')}</div>
     <div class="filters" style="margin-top:14px"><div class="seg" id="sdF"><button data-v="wrong" class="on">틀린 단어</button><button data-v="right">맞춘 단어</button><button data-v="done">완전 학습</button><button data-v="all">전체</button></div></div>
     <div id="sdList" style="max-height:44vh;overflow:auto"></div>
-    <div class="btns"><button class="btn" id="sdCsv">📄 이 학생 단어 기록 CSV</button><button class="btn" id="sdClose">닫기</button></div>
+    <div class="btns"><button class="btn" id="sdCsv">📄 이 학생 게임 기록 CSV</button><button class="btn" id="sdClose">닫기</button></div>
   </div></div>`;
   segPick('#sdF', v=>{ f=v; draw(); }); draw();
-  $('#sdCsv').onclick = ()=>downloadCSV(studentWordRows([s]), `${s.sid||''}_${s.name||''}_단어기록_${today()}.csv`);
+  $('#sdCsv').onclick = ()=>downloadCSV(studentWordRows([s]), `${s.sid||''}_${s.name||''}_게임기록_${today()}.csv`);
   $('#sdClose').onclick = ()=>$('#modalRoot').innerHTML='';
 }
 
