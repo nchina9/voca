@@ -611,8 +611,8 @@ $('#sBtn').onclick = async ()=>{
   if(pin.length<4){ $('#sPin').focus(); return toast('비밀번호는 4자리 이상으로 정하세요'); }
   const btn = $('#sBtn'); btn.disabled = true; btn.textContent = '확인 중…';
   try{
-    const cls = await getClass(code);
-    if(!cls){ toast('반 코드를 찾을 수 없습니다. 선생님께 확인하세요.', 3500); return; }
+    const cls = isZhCode(code) ? null : await getClass(code);
+    if(!cls){ toast(isZhCode(code) ? '중국어 게임 반 코드입니다. 중국어 게임 주소로 들어가세요.' : '반 코드를 찾을 수 없습니다. 선생님께 확인하세요.', 3500); return; }
     pendingStudent = {code, sid, name, cls, isNew:false};
     await fb.A.setPersistence(fb.auth, fb.A.browserSessionPersistence);   // 탭을 닫으면 로그아웃 (공용 기기 보호)
     const email = stuEmail(code, sid), pw = stuPw(pin);
@@ -1410,8 +1410,8 @@ async function loadTeacher(){
     F.getDocs(F.query(F.collection(db,'classes'), F.where('teacherUid','==',user.uid))),
     F.getDocs(F.query(F.collection(db,'users'), F.where('teacherUid','==',user.uid))),
   ]);
-  T.classes = []; cs.forEach(d=>T.classes.push({code:d.id, ...d.data()})); T.classes.sort((a,b)=>(a.created||0)-(b.created||0));
-  T.students = []; ss.forEach(d=>{ const x = d.data(); if(!x.mergedInto) T.students.push({uid:d.id, ...x}); });
+  T.classes = []; cs.forEach(d=>{ if(!isZhCode(d.id)) T.classes.push({code:d.id, ...d.data()}); }); T.classes.sort((a,b)=>(a.created||0)-(b.created||0));
+  T.students = []; ss.forEach(d=>{ const x = d.data(); if(!x.mergedInto && !isZhCode(x.classCode)) T.students.push({uid:d.id, ...x}); });
   if(!T.classes.find(c=>c.code===T.cur)) T.cur = T.classes[0]?.code || null;
   T.loaded = true;
 }
@@ -1599,7 +1599,8 @@ async function mergeStudent(code, sid){
     }catch(e){ toast('합치기 실패: '+(e.code||e.message), 4000); }
   });
 }
-function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; const r=crypto.getRandomValues(new Uint32Array(6)); for(const x of r) s+=A[x%A.length]; return s; }
+const isZhCode = c => /^ZH[A-Z0-9]{4}$/.test(c||'');   // 중국어 게임 반 코드(ZH로 시작)는 영어 게임에서 숨김
+function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; do{ s=''; const r=crypto.getRandomValues(new Uint32Array(6)); for(const x of r) s+=A[x%A.length]; }while(isZhCode(s)); return s; }
 async function createClass(){
   const name = $('#newClassName').value.trim(); if(!name){ $('#newClassName').focus(); return toast('반 이름을 입력하세요 (예: 2학년 3반)'); }
   try{
